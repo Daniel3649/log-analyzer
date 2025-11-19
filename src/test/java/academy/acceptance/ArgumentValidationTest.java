@@ -1,35 +1,76 @@
 package academy.acceptance;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.IOException;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.stream.Stream;
+import academy.Application;
+import picocli.CommandLine;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
+import picocli.CommandLine.ParameterException;
 
 public class ArgumentValidationTest {
 
+    @TempDir
+    Path tempDir;
+
     @Test
     @DisplayName("На вход передан несуществующий локальный файл")
-    void test1() {
-        fail("Not implemented yet");
+    void test1() throws IOException {
+        String noExistingFileName = "noExisting.log";
+        Path path = tempDir.resolve(noExistingFileName);
+
+        Application cmdObj = new Application();
+        CommandLine cmd = new CommandLine(cmdObj);
+
+        assertThrows(
+            ParameterException.class,
+            () -> cmd.parseArgs("--path", path.toString())
+        );
     }
 
     @Test
     @DisplayName("На вход передан несуществующий удаленный файл")
     void test2() {
-        fail("Not implemented yet");
+        String noExistingURI = "https://raw.githubusercontent.com/elastic/examples/" +
+            "master/Common%20Data%20Formats/nginx_logs/nginx_log"; // если добавить в конец s, то ссылка валидная
+
+        Application cmdObj = new Application();
+        CommandLine cmd = new CommandLine(cmdObj);
+
+        assertThrows(
+            ParameterException.class,
+            () -> cmd.parseArgs("--path", noExistingURI)
+        );
     }
 
     @ParameterizedTest
     @ValueSource(strings = ".docx")
     @DisplayName("На вход передан файл в неподдерживаемом формате")
-    void test3(String extension) {
-        fail("Not implemented yet");
+    void test3(String extension) throws IOException {
+        String fileNameWithUnsupportedExtension = "logs" + extension;
+        Path path = tempDir.resolve(fileNameWithUnsupportedExtension);
+        Files.createFile(path);
+
+        Application cmdObj = new Application();
+        CommandLine cmd = new CommandLine(cmdObj);
+
+        assertThrows(
+            ParameterException.class,
+            () -> cmd.parseArgs("--path", path.toString())
+        );
+
     }
 
     @ParameterizedTest

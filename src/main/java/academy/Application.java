@@ -1,80 +1,64 @@
 package academy;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import academy.exceptions.FileFormatException;
+import academy.logsource.parser.LogSourceParser;
+import academy.logsource.sources.LogSource;
+import academy.picocli.validators.PathArgumentValidator;
 import picocli.CommandLine;
+import picocli.CommandLine.Option;
 import picocli.CommandLine.Command;
+import java.io.IOException;
+import java.util.List;
 
-@Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
+@Command(name = "Application Example",
+    version = "Example 1.0",
+    mixinStandardHelpOptions = true)
 public class Application implements Runnable {
+    @Option(
+        names = {"--path", "-p"},
+        description = "File paths for read logs",
+        arity = "1..*",
+        converter = PathArgumentValidator.class,
+        required = true
+    )
+    public List<String> paths;
 
-    private static final String UNDEFINED_PARAMETER = "undefined";
+    private static final int UNEXPECTED_ERROR_CODE = 1;
+    private static final int PROGRAM_USAGE_ERROR_CODE = 2;
 
     public static void main(String[] args) {
-        // Логирование входных параметров для проверки работоспособности black-box тестов
-        debugArgs(Arrays.asList(args));
-
-        // Запуск программы
-        int exitCode = new CommandLine(new Application()).execute(args);
+        CommandLine cmd = new CommandLine(new Application());
+        setExecutionExceptionHandler(cmd);
+        int exitCode = cmd.execute(args);
         System.exit(exitCode);
+    }
+
+    private static void setExecutionExceptionHandler(CommandLine cmd) {
+        cmd.setExecutionExceptionHandler(
+            (ex, commandLine, parseResult) -> {
+                Throwable cause = ex.getCause();
+
+                if (cause instanceof IllegalArgumentException ||
+                    cause instanceof IOException ||
+                    cause instanceof FileFormatException) {
+                    commandLine.getErr().println(cause.getMessage());
+                    return PROGRAM_USAGE_ERROR_CODE;
+                }
+
+                return UNEXPECTED_ERROR_CODE;
+            });
     }
 
     @Override
     public void run() {
-        // реализуйте логику по парсингу лог-файлов :)
-    }
+        try {
+            LogSourceParser logSourceParser = new LogSourceParser();
+            List<LogSource> logSources = logSourceParser.parse(paths);
 
-    // Note: нужно только для отладки, удалить в случае ненадобности
-    @Deprecated(forRemoval = true)
-    private static void debugArgs(List<String> args) {
-        var argsPerParam = getArgumentsPerParameter(args);
-        System.out.printf("Входные параметры программы: %s%n", argsPerParam);
-
-        logPaths("Пути к лог-файлам", argsPerParam, "p", "path");
-        logPaths("Пути к отчетам", argsPerParam, "o", "output");
-    }
-
-    private static Map<String, List<String>> getArgumentsPerParameter(List<String> args) {
-        var argsPerParameter = new HashMap<String, List<String>>();
-        argsPerParameter.put(UNDEFINED_PARAMETER, new ArrayList<>());
-
-        var queue = new ArrayDeque<>(args);
-        String currentParameter = null;
-        while (!queue.isEmpty()) {
-            var element = queue.removeFirst();
-            if (element.startsWith("-")) {
-                currentParameter = element.startsWith("--") ? element.substring(2) : element.substring(1);
-                argsPerParameter.putIfAbsent(currentParameter, new ArrayList<>());
-            } else {
-                argsPerParameter
-                        .get(Optional.ofNullable(currentParameter).orElse(UNDEFINED_PARAMETER))
-                        .add(element);
-            }
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
 
-        return argsPerParameter;
     }
 
-    private static void logPaths(String description, Map<String, List<String>> argsPerParam, String... params) {
-        var paths = new ArrayList<String>();
-        for (var param : params) {
-            paths.addAll(argsPerParam.getOrDefault(param, List.of()));
-        }
-        System.out.printf(
-                "%s: %s%n",
-                description,
-                paths.stream()
-                        .map(it -> it.contains("*")
-                                ? "glob: " + it
-                                : "path: %s, exists: %s".formatted(it, Files.exists(Path.of(it))))
-                        .collect(Collectors.joining(";")));
-    }
 }
