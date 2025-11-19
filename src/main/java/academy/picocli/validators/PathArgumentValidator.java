@@ -18,14 +18,10 @@ public final class PathArgumentValidator implements CommandLine.ITypeConverter<S
         logger.info("Trying to validate path argument: {}", value);
 
         PathType pathType = PathClassifier.detectType(value);
-        try {
-            switch (pathType) {
-                case HTTP_URL -> URIValidator.validateResourceAsReadable(value);
-                case LOCAL_FILE -> FilePathValidator.validateFileForRead(value);
-                case UNKNOWN -> throw new IllegalArgumentException("Unknown path type: " + value);
-            }
-        } catch (IOException | IllegalArgumentException | FileFormatException e) {
-            throw new CommandLine.TypeConversionException(e.getMessage());
+        switch (pathType) {
+            case HTTP_URL -> URIValidator.validateResourceAsReadable(value);
+            case LOCAL_FILE -> FilePathValidator.validateFileForRead(value);
+            case UNKNOWN -> throw new IllegalArgumentException("Unknown path type: " + value);
         }
 
         logger.info("Validating of path argument: {} is passed", value);
