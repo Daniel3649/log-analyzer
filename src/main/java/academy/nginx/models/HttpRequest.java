@@ -7,15 +7,20 @@ public record HttpRequest(
     String uri,
     String protocol
 ) {
+    private static final int REQUEST_PARTS = 3;
+    private static final int METHOD_INDEX = 0;
+    private static final int URI_INDEX = 1;
+    private static final int PROTOCOL_INDEX = 2;
+
     public static Optional<HttpRequest> parse(String raw) {
         if (isAbsence(raw)) { return Optional.empty(); }
 
         String[] parts = raw.split(" ");
-        if (parts.length != 3) { return Optional.empty(); }
+        if (parts.length != REQUEST_PARTS) { return Optional.empty(); }
 
-        String method = parts[0].trim();
-        String uri = parts[1].trim();
-        String protocol = parts[2].trim();
+        String method = parts[METHOD_INDEX].trim();
+        String uri = parts[URI_INDEX].trim();
+        String protocol = parts[PROTOCOL_INDEX].trim();
 
         if (method.isEmpty() || uri.isEmpty() || protocol.isEmpty()) { return Optional.empty(); }
 

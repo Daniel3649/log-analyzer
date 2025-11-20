@@ -8,6 +8,8 @@ import academy.logsource.parser.LogSourceParser;
 import academy.logsource.sources.LogSource;
 import academy.nginx.models.NginxLog;
 import academy.nginx.parser.NginxLogsParser;
+import academy.nginx.statistics.NginxStatsCalculator;
+import academy.nginx.statistics.models.TotalNginxStats;
 import academy.picocli.converters.Iso8601DateConverter;
 import academy.picocli.validators.PathArgumentValidator;
 import academy.validators.DateValidator;
@@ -79,7 +81,6 @@ public class Application implements Callable<Void> {
                     cause instanceof RemoteFileException ||
                     cause instanceof PathTypeException ||
                     cause instanceof DateException) {
-
                     return PROGRAM_USAGE_ERROR_CODE;
                 }
 
@@ -96,6 +97,9 @@ public class Application implements Callable<Void> {
 
         NginxLogsParser nginxLogsParser = new NginxLogsParser();
         Stream<NginxLog> logs = nginxLogsParser.parse(logSources, from, to);
+
+        NginxStatsCalculator nginxStatsCalculator = new NginxStatsCalculator();
+        TotalNginxStats totalNginxStats = nginxStatsCalculator.calculate(logs);
 
         return null;
     }
