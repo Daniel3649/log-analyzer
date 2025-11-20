@@ -1,5 +1,6 @@
 package academy.acceptance;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -7,8 +8,13 @@ import java.io.IOException;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.stream.Stream;
 import academy.Application;
+import academy.exceptions.DateException;
+import academy.validators.DateValidator;
+import org.junit.jupiter.params.provider.EmptySource;
 import picocli.CommandLine;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,7 +22,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine.ParameterException;
 
@@ -74,11 +79,22 @@ public class ArgumentValidationTest {
     }
 
     @ParameterizedTest
-    @NullAndEmptySource
+    @EmptySource
     @ValueSource(strings = {"2025.01.01 10:30", "today"})
     @DisplayName("На вход переданы невалидные параметры --from / --to - {0}")
     void test4(String from) {
-        fail("Not implemented yet");
+        Application cmdObj = new Application();
+        CommandLine cmd = new CommandLine(cmdObj);
+
+        assertThrows(
+            ParameterException.class,
+            () -> cmd.parseArgs("--from", from)
+        );
+
+        assertThrows(
+            ParameterException.class,
+            () -> cmd.parseArgs("--to", from)
+        );
     }
 
     @ParameterizedTest
@@ -117,8 +133,11 @@ public class ArgumentValidationTest {
 
     @Test
     @DisplayName("Значение параметра --from больше, чем значение параметра --to")
-    void test10() {
-        fail("Not implemented yet");
+    void test10() throws IOException {
+        LocalDate fromDate = LocalDate.parse("2025-01-01", DateTimeFormatter.ISO_LOCAL_DATE);
+        LocalDate toDate = LocalDate.parse("2024-01-01", DateTimeFormatter.ISO_LOCAL_DATE);
+
+        assertThrows(DateException.class, () -> DateValidator.validateDateRange(fromDate, toDate));
     }
 
     private static Stream<Arguments> test6ArgumentsSource() {

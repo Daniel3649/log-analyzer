@@ -27,6 +27,9 @@ public final class HttpLogSource implements LogSource {
     }
 
     @Override
+    public String getPath() { return uri.getPath();}
+
+    @Override
     public Stream<String> lines() throws IOException {
         HttpResponse<InputStream> response = caller.send(uri);
         checkResponseCode(response);

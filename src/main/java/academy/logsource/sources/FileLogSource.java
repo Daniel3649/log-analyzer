@@ -21,6 +21,9 @@ public final class FileLogSource implements LogSource {
     }
 
     @Override
+    public String getPath() { return path.toString();}
+
+    @Override
     public Stream<String> lines() throws IOException {
         FilePathValidator.validateFileForRead(path);
         return Files.lines(path, StandardCharsets.UTF_8);

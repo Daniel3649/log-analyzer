@@ -26,7 +26,6 @@ public final class LogSourceParser {
     private static final int NOT_FOUND_INDEX = -1;
 
     public List<LogSource> parse(List<String> paths) throws IOException {
-        log.info("Trying to parse log source paths: {}", paths);
         List<LogSource> logSources = new ArrayList<>();
         for (String path : paths) {
             log.info("Trying to add log source by path: {}", path);
@@ -37,8 +36,8 @@ public final class LogSourceParser {
                 case LOCAL_GLOB -> validateAndAddFileResources(path, logSources);
                 case UNKNOWN -> throw new IllegalArgumentException("Incorrect file path for read: " + path);
             }
+            log.info("Trying to add log source by path: {} is passed", path);
         }
-        log.info("Parsing of log source paths: {} is passed", paths);
         return logSources;
     }
 
@@ -46,14 +45,12 @@ public final class LogSourceParser {
         URIValidator.validateResourceAsReadable(path);
         LogSource logSource = new HttpLogSource(path, HttpCallersFactory.getInputStream());
         logSources.add(logSource);
-        log.info("Added remote file {} into log sources", path);
     }
 
     private void validateAndAddLocalFileResource(String path, List<LogSource> logSources) throws IOException {
         FilePathValidator.validateFileForRead(path);
         LogSource logSource = new FileLogSource(path);
         logSources.add(logSource);
-        log.info("Added local file {} into log sources", path);
     }
 
     private void validateAndAddFileResources(String stringPathPattern, List<LogSource> logSources) throws IOException {
@@ -112,7 +109,6 @@ public final class LogSourceParser {
                             FilePathValidator.validateFileForRead(path);
                             LogSource logSource = new FileLogSource(path.toString());
                             logSources.add(logSource);
-                            log.info("Added local file {} into log sources", path);
                         } catch (IOException | FileFormatException e) {
                             log.warn("Failed to add local file: {}. {}", path, e.getMessage());
                         }

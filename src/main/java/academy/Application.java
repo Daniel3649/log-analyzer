@@ -1,19 +1,28 @@
 package academy;
 
+import academy.exceptions.DateException;
 import academy.exceptions.FileFormatException;
 import academy.logsource.parser.LogSourceParser;
 import academy.logsource.sources.LogSource;
+import academy.nginx.models.NginxLog;
+import academy.nginx.parser.NginxLogsParser;
+import academy.picocli.converters.Iso8601DateConverter;
 import academy.picocli.validators.PathArgumentValidator;
+import academy.validators.DateValidator;
 import picocli.CommandLine;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Command;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.stream.Stream;
 
 @Command(name = "Application Example",
     version = "Example 1.0",
     mixinStandardHelpOptions = true)
-public class Application implements Runnable {
+public class Application implements Callable<Void> {
     @Option(
         names = {"--path", "-p"},
         description = "File paths for read logs",
@@ -23,25 +32,53 @@ public class Application implements Runnable {
     )
     public List<String> paths;
 
+    @Option(
+        names = "--from",
+        required = true,
+        description = "Start date/time (inclusive) in ISO-8601 format, for example: 2025-11-19",
+        converter = Iso8601DateConverter.class
+    )
+    private LocalDate from;
+
+    @Option(
+        names = "--to",
+        required = true,
+        description = "Ending date/time (inclusive) in ISO-8601 format, for example: 2025-11-20",
+        converter = Iso8601DateConverter.class
+    )
+    private LocalDate to;
+
     private static final int UNEXPECTED_ERROR_CODE = 1;
     private static final int PROGRAM_USAGE_ERROR_CODE = 2;
 
     public static void main(String[] args) {
         CommandLine cmd = new CommandLine(new Application());
+        setParameterExceptionHandler(cmd);
         setExecutionExceptionHandler(cmd);
         int exitCode = cmd.execute(args);
         System.exit(exitCode);
+    }
+
+    private static void setParameterExceptionHandler(CommandLine cmd) {
+        cmd.setParameterExceptionHandler((ex, argv) -> {
+            ex.getCommandLine().getErr().println(ex.getMessage());
+            return ex.getCommandLine().getCommandSpec().exitCodeOnInvalidInput();
+        });
     }
 
     private static void setExecutionExceptionHandler(CommandLine cmd) {
         cmd.setExecutionExceptionHandler(
             (ex, commandLine, parseResult) -> {
                 Throwable cause = ex.getCause();
+                if (cause == null) { cause = ex;}
 
+                commandLine.getErr().println(cause.getMessage());
                 if (cause instanceof IllegalArgumentException ||
                     cause instanceof IOException ||
-                    cause instanceof FileFormatException) {
-                    commandLine.getErr().println(cause.getMessage());
+                    cause instanceof FileFormatException ||
+                    cause instanceof DateException ||
+                    cause instanceof UncheckedIOException) {
+
                     return PROGRAM_USAGE_ERROR_CODE;
                 }
 
@@ -50,15 +87,16 @@ public class Application implements Runnable {
     }
 
     @Override
-    public void run() {
-        try {
-            LogSourceParser logSourceParser = new LogSourceParser();
-            List<LogSource> logSources = logSourceParser.parse(paths);
+    public Void call() throws Exception {
+        DateValidator.validateDateRange(from, to);
 
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
+        LogSourceParser logSourceParser = new LogSourceParser();
+        List<LogSource> logSources = logSourceParser.parse(paths);
 
+        NginxLogsParser nginxLogsParser = new NginxLogsParser();
+        Stream<NginxLog> logs = nginxLogsParser.parse(logSources, from, to);
+
+        return null;
     }
 
 }
