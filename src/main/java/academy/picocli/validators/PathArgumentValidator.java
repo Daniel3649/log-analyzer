@@ -1,5 +1,6 @@
 package academy.picocli.validators;
 
+import academy.exceptions.PathTypeException;
 import academy.logsource.path.PathClassifier;
 import academy.logsource.path.PathType;
 import academy.validators.FilePathValidator;
@@ -19,7 +20,7 @@ public final class PathArgumentValidator implements CommandLine.ITypeConverter<S
         switch (pathType) {
             case HTTP_URL -> URIValidator.validateResourceAsReadable(value);
             case LOCAL_FILE -> FilePathValidator.validateFileForRead(value);
-            case UNKNOWN -> throw new IllegalArgumentException("Unknown path type: " + value);
+            case UNKNOWN -> throw new PathTypeException("Unknown path type: " + value);
         }
 
         logger.info("Validating of path argument: {} is passed", value);

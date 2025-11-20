@@ -1,6 +1,7 @@
 package academy.logsource.parser;
 
-import academy.exceptions.FileFormatException;
+import academy.exceptions.LocalFileException;
+import academy.exceptions.RemoteFileException;
 import academy.httpcaller.HttpCaller;
 import academy.httpcaller.HttpCallersFactory;
 import academy.logsource.sources.FileLogSource;
@@ -109,7 +110,7 @@ public class LogSourceParserTest {
         List<String> paths = List.of(notExistedPath.toString());
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        assertThrows(IOException.class,
+        assertThrows(LocalFileException.class,
             () -> logSourceParser.parse(paths));
     }
 
@@ -122,7 +123,7 @@ public class LogSourceParserTest {
         List<String> paths = List.of(noExistingURI);
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        assertThrows(IOException.class,
+        assertThrows(RemoteFileException.class,
             () -> logSourceParser.parse(paths));
     }
 
@@ -136,7 +137,7 @@ public class LogSourceParserTest {
         LogSourceParser logSourceParser = new LogSourceParser();
 
         assertThrows(
-            FileFormatException.class,
+            LocalFileException.class,
             () -> logSourceParser.parse(paths)
         );
 
@@ -150,7 +151,7 @@ public class LogSourceParserTest {
         List<String> paths = List.of(incorrectPath.toString());
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        assertThrows(IOException.class,
+        assertThrows(LocalFileException.class,
             () -> logSourceParser.parse(paths));
     }
 }

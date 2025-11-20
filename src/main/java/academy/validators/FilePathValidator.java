@@ -1,6 +1,6 @@
 package academy.validators;
 
-import academy.exceptions.FileFormatException;
+import academy.exceptions.LocalFileException;
 import academy.file.FileUtils;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -14,33 +14,33 @@ public final class FilePathValidator {
 
     private FilePathValidator() {}
 
-    public static void validateFileForRead(Path path) throws IOException {
+    public static void validateFileForRead(Path path) {
         if (path == null) {
             throw new IllegalArgumentException("Path must not be null");
         }
         if (!Files.exists(path)) {
-            throw new IOException("File does not exist: " + path);
+            throw new LocalFileException("File does not exist: " + path);
         }
         if (!Files.isRegularFile(path)) {
-            throw new IOException("File is not a regular file: " + path);
+            throw new LocalFileException("File is not a regular file: " + path);
         }
         if (!Files.isReadable(path)) {
-            throw new IOException("File is not readable: " + path);
+            throw new LocalFileException("File is not readable: " + path);
         }
         if (!hasValidExtension(path)) {
-            throw new FileFormatException("File extension is not valid: " + path + ". Should be one of " + ALLOWED_FILE_EXTENSIONS);
+            throw new LocalFileException("File extension is not valid: " + path + ". Should be one of " + ALLOWED_FILE_EXTENSIONS);
         }
     }
 
-    public static void validateDirectory(Path path) throws IOException {
+    public static void validateDirectory(Path path) {
         if (path == null) {
             throw new IllegalArgumentException("Path must not be null");
         }
         if (!Files.exists(path)) {
-            throw new IOException("Directory does not exist: " + path);
+            throw new LocalFileException("Directory does not exist: " + path);
         }
         if (!Files.isDirectory(path)) {
-            throw new IOException("File does not directory: " + path);
+            throw new LocalFileException("File does not directory: " + path);
         }
     }
 
@@ -49,7 +49,7 @@ public final class FilePathValidator {
         return extension.filter(ALLOWED_FILE_EXTENSIONS::contains).isPresent();
     }
 
-    public static void validateFileForRead(String path) throws IOException {
+    public static void validateFileForRead(String path) {
         validateFileForRead(Paths.get(path));
     }
 }

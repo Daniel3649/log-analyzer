@@ -1,6 +1,6 @@
 package academy.logsource.parser;
 
-import academy.exceptions.FileFormatException;
+import academy.exceptions.LocalFileException;
 import academy.httpcaller.HttpCallersFactory;
 import academy.logsource.path.PathClassifier;
 import academy.logsource.path.PathType;
@@ -29,6 +29,7 @@ public final class LogSourceParser {
         List<LogSource> logSources = new ArrayList<>();
         for (String path : paths) {
             log.info("Trying to add log source by path: {}", path);
+
             PathType type = PathClassifier.detectType(path);
             switch (type) {
                 case HTTP_URL -> validateAndAddHttpResource(path, logSources);
@@ -36,6 +37,7 @@ public final class LogSourceParser {
                 case LOCAL_GLOB -> validateAndAddFileResources(path, logSources);
                 case UNKNOWN -> throw new IllegalArgumentException("Incorrect file path for read: " + path);
             }
+
             log.info("Trying to add log source by path: {} is passed", path);
         }
         return logSources;
@@ -109,7 +111,7 @@ public final class LogSourceParser {
                             FilePathValidator.validateFileForRead(path);
                             LogSource logSource = new FileLogSource(path.toString());
                             logSources.add(logSource);
-                        } catch (IOException | FileFormatException e) {
+                        } catch (LocalFileException e) {
                             log.warn("Failed to add local file: {}. {}", path, e.getMessage());
                         }
                     }

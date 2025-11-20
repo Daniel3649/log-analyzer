@@ -1,7 +1,9 @@
 package academy;
 
 import academy.exceptions.DateException;
-import academy.exceptions.FileFormatException;
+import academy.exceptions.LocalFileException;
+import academy.exceptions.PathTypeException;
+import academy.exceptions.RemoteFileException;
 import academy.logsource.parser.LogSourceParser;
 import academy.logsource.sources.LogSource;
 import academy.nginx.models.NginxLog;
@@ -73,11 +75,10 @@ public class Application implements Callable<Void> {
                 if (cause == null) { cause = ex;}
 
                 commandLine.getErr().println(cause.getMessage());
-                if (cause instanceof IllegalArgumentException ||
-                    cause instanceof IOException ||
-                    cause instanceof FileFormatException ||
-                    cause instanceof DateException ||
-                    cause instanceof UncheckedIOException) {
+                if (cause instanceof LocalFileException ||
+                    cause instanceof RemoteFileException ||
+                    cause instanceof PathTypeException ||
+                    cause instanceof DateException) {
 
                     return PROGRAM_USAGE_ERROR_CODE;
                 }

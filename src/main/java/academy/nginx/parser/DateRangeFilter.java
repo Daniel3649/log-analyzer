@@ -37,8 +37,8 @@ public final class DateRangeFilter implements Predicate<ZonedDateTime> {
 
         if (fromInclusive != null) { fromInclusiveInstant = fromInclusive.toInstant();}
 
-        // по условию fromInclusive и to являются границами временного интервала [fromInclusive, to].
-        // Для дальнейшего удобства к to прибавляется 1 день и рассматривается полунтервал [fromInclusive, toInclusive + 1)
+        // по условию from и to являются границами временного интервала [from, to].
+        // Для дальнейшего удобства к to прибавляется 1 день и рассматривается полунтервал [from, toInclusive + 1)
         if (toInclusive != null) { toExclusiveInstant = toInclusive.plusDays(ONE_DAY).toInstant();}
 
         return new DateRangeFilter(fromInclusiveInstant, toExclusiveInstant);

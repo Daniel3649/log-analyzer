@@ -1,5 +1,6 @@
 package academy.logsource.sources;
 
+import academy.exceptions.RemoteFileException;
 import academy.httpcaller.HttpCaller;
 import academy.validators.URIValidator;
 import java.io.BufferedReader;
@@ -43,7 +44,7 @@ public final class HttpLogSource implements LogSource {
             InputStream responseBody = response.body();
             try { responseBody.close();}
             catch (IOException ignore) {}
-            throw new IOException("HTTP " + code + " for " + uri);
+            throw new RemoteFileException("HTTP " + code + " for " + uri);
         }
     }
 

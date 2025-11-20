@@ -1,5 +1,6 @@
 package academy.validators;
 
+import academy.exceptions.RemoteFileException;
 import academy.httpcaller.HttpCaller;
 import academy.httpcaller.HttpCallersFactory;
 import java.io.IOException;
@@ -22,7 +23,7 @@ public final class URIValidator {
 
         int code = response.statusCode();
         if (isNotSuccessfulCode(code)) {
-            throw new IOException("HTTP " + code + " for " + uri);
+            throw new RemoteFileException("HTTP " + code + " for " + uri);
         }
     }
 
