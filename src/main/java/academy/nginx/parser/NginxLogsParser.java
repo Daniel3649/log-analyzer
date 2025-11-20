@@ -3,7 +3,6 @@ package academy.nginx.parser;
 import academy.logger.MessageLogFormatter;
 import academy.logsource.sources.LogSource;
 import academy.nginx.models.NginxLog;
-import academy.picocli.validators.PathArgumentValidator;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.io.IOException;
