@@ -38,14 +38,12 @@ public class Application implements Callable<Void> {
 
     @Option(
             names = "--from",
-            required = true,
             description = "Start date/time (inclusive) in ISO-8601 format, for example: 2025-11-19",
             converter = Iso8601DateConverter.class)
     private LocalDate from;
 
     @Option(
             names = "--to",
-            required = true,
             description = "Ending date/time (inclusive) in ISO-8601 format, for example: 2025-11-20",
             converter = Iso8601DateConverter.class)
     private LocalDate to;
