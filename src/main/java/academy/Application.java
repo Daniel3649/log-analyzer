@@ -1,22 +1,22 @@
 package academy;
 
-import academy.exceptions.DateException;
-import academy.exceptions.LocalFileException;
-import academy.exceptions.PathTypeException;
-import academy.exceptions.RemoteFileException;
-import academy.logsource.parser.LogSourceParser;
-import academy.logsource.sources.LogSource;
-import academy.nginx.models.NginxLog;
+import academy.cli.converters.Iso8601DateConverter;
+import academy.cli.converters.OutputFilePathConverter;
+import academy.cli.validators.InputFilePathsValidator;
+import academy.common.exceptions.DateException;
+import academy.common.exceptions.FileTypeException;
+import academy.common.exceptions.LocalFileException;
+import academy.common.exceptions.RemoteFileException;
+import academy.io.input.date.DateValidator;
+import academy.io.input.source.LogSource;
+import academy.io.input.source.LogSourceParser;
+import academy.io.output.service.WriterService;
+import academy.models.context.OutputContext;
+import academy.models.files.OutputLocalFileExtension;
+import academy.models.logs.NginxLog;
+import academy.models.statistics.TotalStats;
 import academy.nginx.parser.NginxLogsParser;
-import academy.nginx.statistics.NginxStatsCalculator;
-import academy.nginx.statistics.models.TotalNginxStats;
-import academy.output.OutputContext;
-import academy.output.OutputFileExtension;
-import academy.output.service.WriterService;
-import academy.picocli.converters.Iso8601DateConverter;
-import academy.picocli.converters.OutputFileConverter;
-import academy.picocli.validators.PathArgumentValidator;
-import academy.validators.DateValidator;
+import academy.statistics.StatsCalculator;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
@@ -32,7 +32,7 @@ public class Application implements Callable<Void> {
             names = {"--path", "-p"},
             description = "File paths for read logs",
             arity = "1..*",
-            converter = PathArgumentValidator.class,
+            converter = InputFilePathsValidator.class,
             required = true)
     public List<String> paths;
 
@@ -52,13 +52,13 @@ public class Application implements Callable<Void> {
             names = {"--format", "-f"},
             required = true,
             description = "Output file format (JSON/MARKDOWN/ADOC)")
-    private OutputFileExtension outputFormat;
+    private OutputLocalFileExtension outputFormat;
 
     @Option(
             names = {"--output", "-o"},
             required = true,
             description = "output file for statistics",
-            converter = OutputFileConverter.class)
+            converter = OutputFilePathConverter.class)
     private Path outputFile;
 
     private static final int UNEXPECTED_ERROR_CODE = 1;
@@ -90,7 +90,7 @@ public class Application implements Callable<Void> {
             commandLine.getErr().println(cause.getMessage());
             if (cause instanceof LocalFileException
                     || cause instanceof RemoteFileException
-                    || cause instanceof PathTypeException
+                    || cause instanceof FileTypeException
                     || cause instanceof DateException) {
                 return PROGRAM_USAGE_ERROR_CODE;
             }
@@ -109,8 +109,8 @@ public class Application implements Callable<Void> {
         NginxLogsParser nginxLogsParser = new NginxLogsParser();
         Stream<NginxLog> logs = nginxLogsParser.parse(logSources, from, to);
 
-        NginxStatsCalculator nginxStatsCalculator = new NginxStatsCalculator();
-        TotalNginxStats totalNginxStats = nginxStatsCalculator.calculate(logs);
+        StatsCalculator nginxStatsCalculator = new StatsCalculator();
+        TotalStats totalNginxStats = nginxStatsCalculator.calculate(logs);
 
         WriterService writerService = new WriterService();
         OutputContext outputContext = new OutputContext(logSources, totalNginxStats, from, to);

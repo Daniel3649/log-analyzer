@@ -4,17 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import academy.logsource.sources.FileLogSource;
-import academy.logsource.sources.LogSource;
-import academy.nginx.statistics.models.DateStats;
-import academy.nginx.statistics.models.ResourceStats;
-import academy.nginx.statistics.models.ResponseCodeStats;
-import academy.nginx.statistics.models.ResponseSizeStats;
-import academy.nginx.statistics.models.TotalNginxStats;
-import academy.output.OutputContext;
-import academy.output.OutputFileExtension;
-import academy.output.json.JsonNginxReport;
-import academy.output.service.WriterService;
+import academy.io.input.source.LocalFileLogSource;
+import academy.io.input.source.LogSource;
+import academy.io.output.service.WriterService;
+import academy.models.context.OutputContext;
+import academy.models.files.OutputLocalFileExtension;
+import academy.models.reports.JsonReport;
+import academy.models.statistics.DateStats;
+import academy.models.statistics.RemoteResourceStats;
+import academy.models.statistics.ResponseCodeStats;
+import academy.models.statistics.ResponseSizeStats;
+import academy.models.statistics.TotalStats;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.IOException;
@@ -37,12 +37,12 @@ public class StatsReportTest {
     void jsonTest() throws IOException {
         // assert
         Path path = Path.of("/var/log/nginx/access.log");
-        LogSource logger = new FileLogSource(path);
+        LogSource logger = new LocalFileLogSource(path);
         List<LogSource> files = List.of(logger);
 
         ResponseSizeStats sizeStats = new ResponseSizeStats(10.0, 20, 18.0);
 
-        List<ResourceStats> resources = List.of(new ResourceStats("/index.html", 100L));
+        List<RemoteResourceStats> resources = List.of(new RemoteResourceStats("/index.html", 100L));
 
         List<ResponseCodeStats> codes = List.of(new ResponseCodeStats(200, 90), new ResponseCodeStats(404, 10));
 
@@ -50,7 +50,7 @@ public class StatsReportTest {
 
         Set<String> protocols = Set.of("HTTP/1.1", "HTTP/2.0");
 
-        TotalNginxStats totalStats = new TotalNginxStats(100, sizeStats, resources, codes, dates, protocols);
+        TotalStats totalStats = new TotalStats(100, sizeStats, resources, codes, dates, protocols);
 
         LocalDate from = LocalDate.parse("2015-05-17");
         LocalDate to = LocalDate.parse("2015-05-18");
@@ -61,12 +61,12 @@ public class StatsReportTest {
         WriterService writerService = new WriterService();
 
         // act
-        writerService.write(OutputFileExtension.JSON, context, outputFile);
+        writerService.write(OutputLocalFileExtension.JSON, context, outputFile);
 
         // assert
         String json = Files.readString(outputFile, StandardCharsets.UTF_8);
         ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
-        JsonNginxReport report = mapper.readValue(json, JsonNginxReport.class);
+        JsonReport report = mapper.readValue(json, JsonReport.class);
 
         assertTrue(Files.exists(outputFile));
 
@@ -90,12 +90,12 @@ public class StatsReportTest {
     void markdownTest() throws IOException {
         // assert
         Path path = Path.of("/var/log/nginx/access.log");
-        LogSource logger = new FileLogSource(path);
+        LogSource logger = new LocalFileLogSource(path);
         List<LogSource> files = List.of(logger);
 
         ResponseSizeStats sizeStats = new ResponseSizeStats(10.0, 20, 18.0);
 
-        List<ResourceStats> resources = List.of(new ResourceStats("/index.html", 100L));
+        List<RemoteResourceStats> resources = List.of(new RemoteResourceStats("/index.html", 100L));
 
         List<ResponseCodeStats> codes = List.of(new ResponseCodeStats(200, 90), new ResponseCodeStats(404, 10));
 
@@ -103,7 +103,7 @@ public class StatsReportTest {
 
         Set<String> protocols = Set.of("HTTP/1.1", "HTTP/2.0");
 
-        TotalNginxStats totalStats = new TotalNginxStats(100, sizeStats, resources, codes, dates, protocols);
+        TotalStats totalStats = new TotalStats(100, sizeStats, resources, codes, dates, protocols);
 
         LocalDate from = LocalDate.parse("2015-05-17");
         LocalDate to = LocalDate.parse("2015-05-18");
@@ -114,7 +114,7 @@ public class StatsReportTest {
         WriterService writerService = new WriterService();
 
         // act
-        writerService.write(OutputFileExtension.MARKDOWN, context, outputFile);
+        writerService.write(OutputLocalFileExtension.MARKDOWN, context, outputFile);
 
         // assert
         String markdown = Files.readString(outputFile, StandardCharsets.UTF_8);
@@ -148,12 +148,12 @@ public class StatsReportTest {
     void adocTest() throws IOException {
         // assert
         Path path = Path.of("/var/log/nginx/access.log");
-        LogSource logger = new FileLogSource(path);
+        LogSource logger = new LocalFileLogSource(path);
         List<LogSource> files = List.of(logger);
 
         ResponseSizeStats sizeStats = new ResponseSizeStats(10.0, 20, 18.0);
 
-        List<ResourceStats> resources = List.of(new ResourceStats("/index.html", 100L));
+        List<RemoteResourceStats> resources = List.of(new RemoteResourceStats("/index.html", 100L));
 
         List<ResponseCodeStats> codes = List.of(new ResponseCodeStats(200, 90), new ResponseCodeStats(404, 10));
 
@@ -161,7 +161,7 @@ public class StatsReportTest {
 
         Set<String> protocols = Set.of("HTTP/1.1", "HTTP/2.0");
 
-        TotalNginxStats totalStats = new TotalNginxStats(100, sizeStats, resources, codes, dates, protocols);
+        TotalStats totalStats = new TotalStats(100, sizeStats, resources, codes, dates, protocols);
 
         LocalDate from = LocalDate.parse("2015-05-17");
         LocalDate to = LocalDate.parse("2015-05-18");
@@ -172,7 +172,7 @@ public class StatsReportTest {
         WriterService writerService = new WriterService();
 
         // act
-        writerService.write(OutputFileExtension.MARKDOWN, context, outputFile);
+        writerService.write(OutputLocalFileExtension.MARKDOWN, context, outputFile);
 
         // assert
         String adoc = Files.readString(outputFile, StandardCharsets.UTF_8);

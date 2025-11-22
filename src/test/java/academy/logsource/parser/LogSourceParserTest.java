@@ -3,13 +3,14 @@ package academy.logsource.parser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import academy.exceptions.LocalFileException;
-import academy.exceptions.RemoteFileException;
-import academy.httpcaller.HttpCaller;
-import academy.httpcaller.HttpCallersFactory;
-import academy.logsource.sources.FileLogSource;
-import academy.logsource.sources.HttpLogSource;
-import academy.logsource.sources.LogSource;
+import academy.common.exceptions.LocalFileException;
+import academy.common.exceptions.RemoteFileException;
+import academy.http.HttpCaller;
+import academy.http.HttpCallersFactory;
+import academy.io.input.source.LocalFileLogSource;
+import academy.io.input.source.LogSource;
+import academy.io.input.source.LogSourceParser;
+import academy.io.input.source.RemoteFileLogSource;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -33,8 +34,8 @@ public class LogSourceParserTest {
         Files.createFile(firstFile);
         Files.createFile(secondFile);
 
-        LogSource firstLogSource = new FileLogSource(firstFile);
-        LogSource secondLogSource = new FileLogSource(secondFile);
+        LogSource firstLogSource = new LocalFileLogSource(firstFile);
+        LogSource secondLogSource = new LocalFileLogSource(secondFile);
         List<LogSource> expectedLogSources = List.of(firstLogSource, secondLogSource);
 
         LogSourceParser logSourceParser = new LogSourceParser();
@@ -55,7 +56,7 @@ public class LogSourceParserTest {
         List<String> paths = List.of(uri);
 
         HttpCaller<InputStream> caller = HttpCallersFactory.getInputStream();
-        LogSource logSource = new HttpLogSource(uri, caller);
+        LogSource logSource = new RemoteFileLogSource(uri, caller);
         List<LogSource> expectedLogSources = List.of(logSource);
 
         LogSourceParser logSourceParser = new LogSourceParser();
@@ -89,8 +90,8 @@ public class LogSourceParserTest {
         String secondGlobPattern = tempDir.resolve("[!s][a-z]*.*").toString();
         List<String> paths = List.of(firstGlobPattern, secondGlobPattern);
 
-        LogSource firstLogSource = new FileLogSource(firstFile);
-        LogSource secondLogSource = new FileLogSource(fourthFle);
+        LogSource firstLogSource = new LocalFileLogSource(firstFile);
+        LogSource secondLogSource = new LocalFileLogSource(fourthFle);
         List<LogSource> expectedLogSources = List.of(secondLogSource, firstLogSource);
 
         LogSourceParser logSourceParser = new LogSourceParser();

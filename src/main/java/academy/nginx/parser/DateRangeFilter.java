@@ -1,7 +1,7 @@
 package academy.nginx.parser;
 
-import academy.date.DateTimeFormats;
-import academy.validators.DateValidator;
+import academy.config.DateTimeFormats;
+import academy.io.input.date.DateValidator;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;

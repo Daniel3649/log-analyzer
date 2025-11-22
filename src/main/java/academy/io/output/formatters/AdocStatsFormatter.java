@@ -1,0 +1,146 @@
+package academy.io.output.formatters;
+
+import academy.io.input.source.LogSource;
+import academy.models.context.OutputContext;
+import academy.models.statistics.DateStats;
+import academy.models.statistics.RemoteResourceStats;
+import academy.models.statistics.ResponseCodeStats;
+import academy.models.statistics.ResponseSizeStats;
+import java.io.IOException;
+
+public class AdocStatsFormatter implements StatsFormatter {
+    private static final String NEW_PARAGRAPH = System.lineSeparator() + System.lineSeparator();
+    private static final String NEW_LINE = System.lineSeparator();
+
+    @Override
+    public String format(OutputContext context) throws IOException {
+        StringBuilder sb = new StringBuilder();
+
+        appendHeader(sb, context);
+        appendFilesSection(sb, context);
+        appendSummarySection(sb, context);
+        appendResponseSizeSection(sb, context);
+        appendResourcesSection(sb, context);
+        appendResponseCodesSection(sb, context);
+        appendRequestsPerDateSection(sb, context);
+        appendUniqueProtocolsSection(sb, context);
+
+        return sb.toString();
+    }
+
+    private void appendHeader(StringBuilder sb, OutputContext context) {
+        sb.append("= Nginx log statistics").append(NEW_PARAGRAPH);
+        String fromAndToDate = FormatterUtils.buildPeriodLine(context.from(), context.to());
+        sb.append(fromAndToDate).append(NEW_PARAGRAPH);
+    }
+
+    private void appendFilesSection(StringBuilder sb, OutputContext context) {
+        sb.append("== Files").append(NEW_PARAGRAPH);
+        for (LogSource source : context.files()) {
+            sb.append("* `").append(source.getPath()).append("`").append(NEW_LINE);
+        }
+        sb.append(NEW_LINE);
+    }
+
+    private void appendSummarySection(StringBuilder sb, OutputContext context) {
+        sb.append("== Summary").append(NEW_PARAGRAPH);
+        sb.append("* Total requests: ")
+                .append(context.totalNginxStats().totalRequestsCount())
+                .append(NEW_PARAGRAPH);
+    }
+
+    private void appendResponseSizeSection(StringBuilder sb, OutputContext context) {
+        ResponseSizeStats size = context.totalNginxStats().responseSizeInBytes();
+
+        sb.append("=== Response size in bytes").append(NEW_PARAGRAPH);
+        sb.append("|===").append(NEW_LINE);
+        sb.append("| Metric | Value").append(NEW_PARAGRAPH);
+        sb.append("| Average | ")
+                .append(FormatterUtils.formatDouble(size.average()))
+                .append(NEW_LINE);
+        sb.append("| Max     | ")
+                .append(FormatterUtils.formatDouble(size.max()))
+                .append(NEW_LINE);
+        sb.append("| P95     | ")
+                .append(FormatterUtils.formatDouble(size.p95()))
+                .append(NEW_LINE);
+        sb.append("|===").append(NEW_PARAGRAPH);
+    }
+
+    private void appendResourcesSection(StringBuilder sb, OutputContext context) {
+        var resources = context.totalNginxStats().resources();
+        if (resources.isEmpty()) {
+            return;
+        }
+
+        sb.append("== Resources").append(NEW_PARAGRAPH);
+        sb.append("|===").append(NEW_LINE);
+        sb.append("| Resource | Total requests").append(NEW_PARAGRAPH);
+
+        for (RemoteResourceStats r : resources) {
+            sb.append("| `")
+                    .append(r.resource())
+                    .append("` | ")
+                    .append(r.totalRequestsCount())
+                    .append(NEW_LINE);
+        }
+        sb.append("|===").append(NEW_PARAGRAPH);
+    }
+
+    private void appendResponseCodesSection(StringBuilder sb, OutputContext context) {
+        var codes = context.totalNginxStats().responseCodes();
+        if (codes.isEmpty()) {
+            return;
+        }
+
+        sb.append("== Response codes").append(NEW_PARAGRAPH);
+        sb.append("|===").append(NEW_LINE);
+        sb.append("| Code | Total responses").append(NEW_PARAGRAPH);
+
+        for (ResponseCodeStats c : codes) {
+            sb.append("| ")
+                    .append(c.code())
+                    .append(" | ")
+                    .append(c.totalResponsesCount())
+                    .append(NEW_LINE);
+        }
+        sb.append("|===").append(NEW_PARAGRAPH);
+    }
+
+    private void appendRequestsPerDateSection(StringBuilder sb, OutputContext context) {
+        var perDate = context.totalNginxStats().requestsPerDate();
+        if (perDate.isEmpty()) {
+            return;
+        }
+
+        sb.append("== Requests per date").append(NEW_PARAGRAPH);
+        sb.append("|===").append(NEW_LINE);
+        sb.append("| Date | Weekday | Total requests | Percentage").append(NEW_PARAGRAPH);
+
+        for (DateStats d : perDate) {
+            sb.append("| ")
+                    .append(d.date())
+                    .append(" | ")
+                    .append(d.weekday())
+                    .append(" | ")
+                    .append(d.totalRequestsCount())
+                    .append(" | ")
+                    .append(FormatterUtils.formatDouble(d.totalRequestsPercentage()))
+                    .append(NEW_LINE);
+        }
+        sb.append("|===").append(NEW_PARAGRAPH);
+    }
+
+    private void appendUniqueProtocolsSection(StringBuilder sb, OutputContext context) {
+        var protocols = context.totalNginxStats().uniqueProtocols();
+        if (protocols.isEmpty()) {
+            return;
+        }
+
+        sb.append("== Unique protocols").append(NEW_PARAGRAPH);
+        for (String p : protocols) {
+            sb.append("* `").append(p).append("`").append(NEW_LINE);
+        }
+        sb.append(NEW_LINE);
+    }
+}

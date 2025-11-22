@@ -2,14 +2,14 @@ package academy.acceptance;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import academy.nginx.models.HttpRequest;
-import academy.nginx.models.NginxLog;
-import academy.nginx.statistics.NginxStatsCalculator;
-import academy.nginx.statistics.models.DateStats;
-import academy.nginx.statistics.models.ResourceStats;
-import academy.nginx.statistics.models.ResponseCodeStats;
-import academy.nginx.statistics.models.ResponseSizeStats;
-import academy.nginx.statistics.models.TotalNginxStats;
+import academy.models.logs.HttpRequest;
+import academy.models.logs.NginxLog;
+import academy.models.statistics.DateStats;
+import academy.models.statistics.RemoteResourceStats;
+import academy.models.statistics.ResponseCodeStats;
+import academy.models.statistics.ResponseSizeStats;
+import academy.models.statistics.TotalStats;
+import academy.statistics.StatsCalculator;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -71,17 +71,17 @@ public class StatsCalculationTest {
                 "curl");
 
         Stream<NginxLog> logs = Stream.of(log1, log2, log3, log4);
-        TotalNginxStats expectedStats = new TotalNginxStats(
+        TotalStats expectedStats = new TotalStats(
                 4,
                 new ResponseSizeStats(1417.75, 2326, 2325.25),
-                List.of(new ResourceStats("/login", 3L), new ResourceStats("/index.html", 1L)),
+                List.of(new RemoteResourceStats("/login", 3L), new RemoteResourceStats("/index.html", 1L)),
                 List.of(new ResponseCodeStats(200, 2L), new ResponseCodeStats(404, 1L), new ResponseCodeStats(302, 1L)),
                 List.of(new DateStats("2000-10-10", "Tuesday", 1, 25), new DateStats("2000-10-11", "Wednesday", 3, 75)),
                 Set.of("HTTP/1.1", "HTTP/2.1", "HTTP/3.1"));
-        NginxStatsCalculator nginxStatsCalculator = new NginxStatsCalculator();
+        StatsCalculator nginxStatsCalculator = new StatsCalculator();
 
         // act
-        TotalNginxStats actualStats = nginxStatsCalculator.calculate(logs);
+        TotalStats actualStats = nginxStatsCalculator.calculate(logs);
 
         // assert
         assertThat(actualStats).isEqualTo(expectedStats);

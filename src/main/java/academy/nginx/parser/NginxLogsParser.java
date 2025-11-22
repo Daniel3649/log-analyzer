@@ -1,8 +1,8 @@
 package academy.nginx.parser;
 
+import academy.io.input.source.LogSource;
 import academy.logger.MessageLogFormatter;
-import academy.logsource.sources.LogSource;
-import academy.nginx.models.NginxLog;
+import academy.models.logs.NginxLog;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDate;

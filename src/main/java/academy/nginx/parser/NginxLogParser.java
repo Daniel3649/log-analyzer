@@ -1,8 +1,8 @@
 package academy.nginx.parser;
 
-import academy.date.DateTimeFormats;
-import academy.nginx.models.HttpRequest;
-import academy.nginx.models.NginxLog;
+import academy.config.DateTimeFormats;
+import academy.models.logs.HttpRequest;
+import academy.models.logs.NginxLog;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Optional;

@@ -3,8 +3,8 @@ package academy.acceptance;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import academy.Application;
-import academy.exceptions.DateException;
-import academy.validators.DateValidator;
+import academy.common.exceptions.DateException;
+import academy.io.input.date.DateValidator;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
