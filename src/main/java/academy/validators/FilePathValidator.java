@@ -6,7 +6,6 @@ import academy.logsource.parser.InputFileExtension;
 import academy.output.OutputFileExtension;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Optional;
 
 public final class FilePathValidator {
@@ -77,6 +76,6 @@ public final class FilePathValidator {
     }
 
     public static void validateFileForRead(String path) {
-        validateFileForRead(Paths.get(path));
+        validateFileForRead(Path.of(path));
     }
 }

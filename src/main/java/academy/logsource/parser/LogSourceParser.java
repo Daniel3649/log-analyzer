@@ -14,7 +14,6 @@ import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -56,7 +55,7 @@ public final class LogSourceParser {
     }
 
     private void validateAndAddFileResources(String stringPathPattern, List<LogSource> logSources) throws IOException {
-        Path patternPath = Paths.get(stringPathPattern);
+        Path patternPath = Path.of(stringPathPattern);
 
         int firstPathSegmentWithGlob = getFirstPathSegmentWithGlob(patternPath);
         if (firstPathSegmentWithGlob == NOT_FOUND_INDEX) {
@@ -86,7 +85,7 @@ public final class LogSourceParser {
         Path root = patternPath.getRoot();
         final int firstSegment = 0;
         if (firstSegmentWithGlob == firstSegment) {
-            return (root != null) ? root : Paths.get(".");
+            return (root != null) ? root : Path.of(".");
         } else {
             Path prefix = patternPath.subpath(firstSegment, firstSegmentWithGlob);
             return (root != null) ? root.resolve(prefix) : prefix;

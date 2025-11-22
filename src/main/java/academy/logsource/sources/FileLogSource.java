@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Objects;
 import java.util.stream.Stream;
 
@@ -17,7 +16,7 @@ public final class FileLogSource implements LogSource {
     }
 
     public FileLogSource(String path) {
-        this.path = Paths.get(path);
+        this.path = Path.of(path);
     }
 
     @Override

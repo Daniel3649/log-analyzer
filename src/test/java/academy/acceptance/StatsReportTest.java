@@ -21,7 +21,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -37,7 +36,7 @@ public class StatsReportTest {
     @DisplayName("Сохранение статистики в формате JSON")
     void jsonTest() throws IOException {
         // assert
-        Path path = Paths.get("/var/log/nginx/access.log");
+        Path path = Path.of("/var/log/nginx/access.log");
         LogSource logger = new FileLogSource(path);
         List<LogSource> files = List.of(logger);
 
@@ -90,7 +89,7 @@ public class StatsReportTest {
     @DisplayName("Сохранение статистики в формате MARKDOWN")
     void markdownTest() throws IOException {
         // assert
-        Path path = Paths.get("/var/log/nginx/access.log");
+        Path path = Path.of("/var/log/nginx/access.log");
         LogSource logger = new FileLogSource(path);
         List<LogSource> files = List.of(logger);
 
@@ -148,7 +147,7 @@ public class StatsReportTest {
     @DisplayName("Сохранение статистики в формате ADOC")
     void adocTest() throws IOException {
         // assert
-        Path path = Paths.get("/var/log/nginx/access.log");
+        Path path = Path.of("/var/log/nginx/access.log");
         LogSource logger = new FileLogSource(path);
         List<LogSource> files = List.of(logger);
 
