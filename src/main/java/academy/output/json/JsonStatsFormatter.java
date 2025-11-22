@@ -28,6 +28,6 @@ public final class JsonStatsFormatter implements StatsFormatter {
     }
 
     private List<String> getFilesInString(OutputContext context) {
-        return context.files().stream().map(LogSource::getPath).toList();
+        return context.files().stream().map(LogSource::getPath).sorted().toList();
     }
 }

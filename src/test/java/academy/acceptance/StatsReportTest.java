@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,7 +49,7 @@ public class StatsReportTest {
 
         List<DateStats> dates = List.of(new DateStats("2015-05-17", "Sunday", 100, 100.0));
 
-        List<String> protocols = List.of("HTTP/1.1", "HTTP/2.0");
+        Set<String> protocols = Set.of("HTTP/1.1", "HTTP/2.0");
 
         TotalNginxStats totalStats = new TotalNginxStats(100, sizeStats, resources, codes, dates, protocols);
 
@@ -101,7 +102,7 @@ public class StatsReportTest {
 
         List<DateStats> dates = List.of(new DateStats("2015-05-17", "Sunday", 100, 100.0));
 
-        List<String> protocols = List.of("HTTP/1.1", "HTTP/2.0");
+        Set<String> protocols = Set.of("HTTP/1.1", "HTTP/2.0");
 
         TotalNginxStats totalStats = new TotalNginxStats(100, sizeStats, resources, codes, dates, protocols);
 
@@ -159,7 +160,7 @@ public class StatsReportTest {
 
         List<DateStats> dates = List.of(new DateStats("2015-05-17", "Sunday", 100, 100.0));
 
-        List<String> protocols = List.of("HTTP/1.1", "HTTP/2.0");
+        Set<String> protocols = Set.of("HTTP/1.1", "HTTP/2.0");
 
         TotalNginxStats totalStats = new TotalNginxStats(100, sizeStats, resources, codes, dates, protocols);
 

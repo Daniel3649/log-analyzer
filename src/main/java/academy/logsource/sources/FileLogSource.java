@@ -22,7 +22,7 @@ public final class FileLogSource implements LogSource {
 
     @Override
     public String getPath() {
-        return path.toString();
+        return path.getFileName().toString();
     }
 
     @Override

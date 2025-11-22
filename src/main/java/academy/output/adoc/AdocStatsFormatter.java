@@ -123,7 +123,7 @@ public class AdocStatsFormatter implements StatsFormatter {
             sb.append("| ")
                     .append(d.date())
                     .append(" | ")
-                    .append(d.dayOfWeek())
+                    .append(d.weekday())
                     .append(" | ")
                     .append(d.totalRequestsCount())
                     .append(" | ")

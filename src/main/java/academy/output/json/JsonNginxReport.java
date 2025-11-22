@@ -5,6 +5,7 @@ import academy.nginx.statistics.models.ResourceStats;
 import academy.nginx.statistics.models.ResponseCodeStats;
 import academy.nginx.statistics.models.ResponseSizeStats;
 import java.util.List;
+import java.util.Set;
 
 public record JsonNginxReport(
         List<String> files,
@@ -13,4 +14,4 @@ public record JsonNginxReport(
         List<ResourceStats> resources,
         List<ResponseCodeStats> responseCodes,
         List<DateStats> requestsPerDate,
-        List<String> uniqueProtocols) {}
+        Set<String> uniqueProtocols) {}

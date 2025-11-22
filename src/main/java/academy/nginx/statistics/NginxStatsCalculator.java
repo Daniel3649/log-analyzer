@@ -52,10 +52,9 @@ public final class NginxStatsCalculator {
         List<ResourceStats> popularUriStats = get10MostPopularUriStats(stats);
         List<ResponseCodeStats> responseCodeStats = getResponseCodeStats(stats);
         List<DateStats> dateStats = getDateStats(stats);
-        List<String> uniqueProtocols = getUniqueProtocols(stats);
 
         return new TotalNginxStats(
-                stats.totalRequests, responseSizeStats, popularUriStats, responseCodeStats, dateStats, uniqueProtocols);
+                stats.totalRequests, responseSizeStats, popularUriStats, responseCodeStats, dateStats, stats.protocols);
     }
 
     private TotalNginxStats createEmptyStatistics() {
@@ -65,12 +64,12 @@ public final class NginxStatsCalculator {
                 List.of(),
                 List.of(),
                 List.of(),
-                List.of());
+                Set.of());
     }
 
     private ResponseSizeStats createResponseSizeStats(IntermediateNginxStats stats) {
         double averageBodyBytes = calculateAverage(stats);
-        long percentile95 = calculatePercentile95(stats);
+        double percentile95 = calculatePercentile95(stats);
         return new ResponseSizeStats(averageBodyBytes, stats.maxBodyBytes, percentile95);
     }
 
@@ -83,22 +82,26 @@ public final class NginxStatsCalculator {
         return Math.round(value * PERCENTAGE_MULTIPLIER) / PERCENTAGE_MULTIPLIER;
     }
 
-    private long calculatePercentile95(IntermediateNginxStats stats) {
-        List<Long> bodyBytes = stats.allBodyBytes;
-        if (bodyBytes.isEmpty()) {
-            return ZERO_BODY_SIZE;
+    private double calculatePercentile95(IntermediateNginxStats stats) {
+        List<Long> sorted = stats.allBodyBytes.stream().sorted().toList();
+
+        int n = sorted.size();
+        double p = 0.95;
+
+        double h = (n - 1) * p + 1;
+        int j = (int) Math.floor(h);
+        double g = h - j;
+
+        if (j <= 1) {
+            return sorted.getFirst();
+        }
+        if (j >= n) {
+            return sorted.get(n - 1);
         }
 
-        bodyBytes.sort(Long::compare);
-        int n = bodyBytes.size();
-        int index = (int) Math.ceil(PERCENTILE_95_VALUE * n) - ZERO_BASED_INDEX_OFFSET;
-        if (index < 0) {
-            index = 0;
-        }
-        if (index >= n) {
-            index = n - ZERO_BASED_INDEX_OFFSET;
-        }
-        return bodyBytes.get(index);
+        double lower = sorted.get(j - 1);
+        double upper = sorted.get(j);
+        return lower + g * (upper - lower);
     }
 
     private List<ResourceStats> get10MostPopularUriStats(IntermediateNginxStats stats) {
@@ -128,10 +131,6 @@ public final class NginxStatsCalculator {
                     return new DateStats(date, dayOfWeek, e.getValue(), percent);
                 })
                 .toList();
-    }
-
-    private List<String> getUniqueProtocols(IntermediateNginxStats stats) {
-        return stats.protocols.stream().sorted().toList();
     }
 
     private static class IntermediateNginxStats {
