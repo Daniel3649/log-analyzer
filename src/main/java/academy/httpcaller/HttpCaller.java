@@ -11,9 +11,7 @@ public final class HttpCaller<R> {
     private final RequestFactory requestFactory;
     private final HttpResponse.BodyHandler<R> bodyHandler;
 
-    public HttpCaller(HttpClient client,
-                      RequestFactory requestFactory,
-                      HttpResponse.BodyHandler<R> bodyHandler) {
+    public HttpCaller(HttpClient client, RequestFactory requestFactory, HttpResponse.BodyHandler<R> bodyHandler) {
         this.client = client;
         this.requestFactory = requestFactory;
         this.bodyHandler = bodyHandler;
@@ -28,7 +26,4 @@ public final class HttpCaller<R> {
             throw new IOException("HTTP request interrupted: " + uri, e);
         }
     }
-
-
-
 }

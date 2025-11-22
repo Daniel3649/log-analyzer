@@ -12,18 +12,12 @@ public final class HttpCallersFactory {
 
     public static HttpCaller<Void> getDiscarding(HttpClient client) {
         return new HttpCaller<>(
-            client,
-            uri -> HttpRequest.newBuilder(uri).GET().build(),
-            HttpResponse.BodyHandlers.discarding()
-        );
+                client, uri -> HttpRequest.newBuilder(uri).GET().build(), HttpResponse.BodyHandlers.discarding());
     }
 
     public static HttpCaller<InputStream> getInputStream(HttpClient client) {
         return new HttpCaller<>(
-            client,
-            uri -> HttpRequest.newBuilder(uri).GET().build(),
-            HttpResponse.BodyHandlers.ofInputStream()
-        );
+                client, uri -> HttpRequest.newBuilder(uri).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
     }
 
     public static HttpCaller<Void> getDiscarding() {

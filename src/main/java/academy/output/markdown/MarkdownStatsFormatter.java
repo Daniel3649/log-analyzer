@@ -48,8 +48,8 @@ public final class MarkdownStatsFormatter implements StatsFormatter {
     private void appendSummarySection(StringBuilder sb, OutputContext context) {
         sb.append("## Summary").append(NEW_PARAGRAPH);
         sb.append("- Total requests: ")
-            .append(context.totalNginxStats().totalRequestsCount())
-            .append(NEW_PARAGRAPH);
+                .append(context.totalNginxStats().totalRequestsCount())
+                .append(NEW_PARAGRAPH);
     }
 
     private void appendResponseSizeSection(StringBuilder sb, OutputContext context) {
@@ -58,9 +58,18 @@ public final class MarkdownStatsFormatter implements StatsFormatter {
         sb.append("### Response size in bytes").append(NEW_PARAGRAPH);
         sb.append("| Metric | Value |").append(NEW_LINE);
         sb.append("|--------|-------|").append(NEW_LINE);
-        sb.append("| Average | ").append(FormatterUtils.formatDouble(size.average())).append(" |").append(NEW_LINE);
-        sb.append("| Max     | ").append(FormatterUtils.formatDouble(size.max())).append(" |").append(NEW_LINE);
-        sb.append("| P95     | ").append(FormatterUtils.formatDouble(size.p95())).append(" |").append(NEW_PARAGRAPH);
+        sb.append("| Average | ")
+                .append(FormatterUtils.formatDouble(size.average()))
+                .append(" |")
+                .append(NEW_LINE);
+        sb.append("| Max     | ")
+                .append(FormatterUtils.formatDouble(size.max()))
+                .append(" |")
+                .append(NEW_LINE);
+        sb.append("| P95     | ")
+                .append(FormatterUtils.formatDouble(size.p95()))
+                .append(" |")
+                .append(NEW_PARAGRAPH);
     }
 
     private void appendResourcesSection(StringBuilder sb, OutputContext context) {
@@ -74,10 +83,11 @@ public final class MarkdownStatsFormatter implements StatsFormatter {
         sb.append("|----------|----------------|").append(NEW_LINE);
         for (ResourceStats r : resources) {
             sb.append("| `")
-                .append(r.resource())
-                .append("` | ")
-                .append(r.totalRequestsCount())
-                .append(" |").append(NEW_LINE);
+                    .append(r.resource())
+                    .append("` | ")
+                    .append(r.totalRequestsCount())
+                    .append(" |")
+                    .append(NEW_LINE);
         }
         sb.append(NEW_LINE);
     }
@@ -93,10 +103,11 @@ public final class MarkdownStatsFormatter implements StatsFormatter {
         sb.append("|------|-----------------|").append(NEW_LINE);
         for (ResponseCodeStats c : codes) {
             sb.append("| ")
-                .append(c.code())
-                .append(" | ")
-                .append(c.totalResponsesCount())
-                .append(" |").append(NEW_LINE);
+                    .append(c.code())
+                    .append(" | ")
+                    .append(c.totalResponsesCount())
+                    .append(" |")
+                    .append(NEW_LINE);
         }
         sb.append(NEW_LINE);
     }
@@ -112,14 +123,15 @@ public final class MarkdownStatsFormatter implements StatsFormatter {
         sb.append("|------|---------|----------------|------------|").append(NEW_LINE);
         for (DateStats d : perDate) {
             sb.append("| ")
-                .append(d.date())
-                .append(" | ")
-                .append(d.dayOfWeek())
-                .append(" | ")
-                .append(d.totalRequestsCount())
-                .append(" | ")
-                .append(FormatterUtils.formatDouble(d.totalRequestsPercentage()))
-                .append(" |").append(NEW_LINE);
+                    .append(d.date())
+                    .append(" | ")
+                    .append(d.dayOfWeek())
+                    .append(" | ")
+                    .append(d.totalRequestsCount())
+                    .append(" | ")
+                    .append(FormatterUtils.formatDouble(d.totalRequestsPercentage()))
+                    .append(" |")
+                    .append(NEW_LINE);
         }
         sb.append(NEW_LINE);
     }
@@ -136,6 +148,4 @@ public final class MarkdownStatsFormatter implements StatsFormatter {
         }
         sb.append(NEW_LINE);
     }
-
-
 }

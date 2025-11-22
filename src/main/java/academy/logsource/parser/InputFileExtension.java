@@ -1,6 +1,5 @@
 package academy.logsource.parser;
 
-import academy.output.OutputFileExtension;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -22,11 +21,11 @@ public enum InputFileExtension {
 
     static {
         VALUES_STRING_SET = Arrays.stream(VALUES)
-            .map(format -> format.extension.toLowerCase())
-            .collect(Collectors.toSet());
+                .map(format -> format.extension.toLowerCase())
+                .collect(Collectors.toSet());
         VALUES_STRING_LIST = Arrays.stream(VALUES)
-            .map(format -> format.extension.toLowerCase())
-            .toList();
+                .map(format -> format.extension.toLowerCase())
+                .toList();
     }
 
     public static boolean contains(final String value) {

@@ -3,7 +3,6 @@ package academy.acceptance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import academy.logsource.sources.FileLogSource;
 import academy.logsource.sources.LogSource;
@@ -18,9 +17,6 @@ import academy.output.json.JsonNginxReport;
 import academy.output.service.WriterService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -28,6 +24,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 public class StatsReportTest {
     @TempDir
@@ -43,29 +42,15 @@ public class StatsReportTest {
 
         ResponseSizeStats sizeStats = new ResponseSizeStats(10.0, 20, 18.0);
 
-        List<ResourceStats> resources = List.of(
-            new ResourceStats("/index.html", 100L)
-        );
+        List<ResourceStats> resources = List.of(new ResourceStats("/index.html", 100L));
 
-        List<ResponseCodeStats> codes = List.of(
-            new ResponseCodeStats(200, 90),
-            new ResponseCodeStats(404, 10)
-        );
+        List<ResponseCodeStats> codes = List.of(new ResponseCodeStats(200, 90), new ResponseCodeStats(404, 10));
 
-        List<DateStats> dates = List.of(
-            new DateStats("2015-05-17", "Sunday", 100, 100.0)
-        );
+        List<DateStats> dates = List.of(new DateStats("2015-05-17", "Sunday", 100, 100.0));
 
         List<String> protocols = List.of("HTTP/1.1", "HTTP/2.0");
 
-        TotalNginxStats totalStats = new TotalNginxStats(
-            100,
-            sizeStats,
-            resources,
-            codes,
-            dates,
-            protocols
-        );
+        TotalNginxStats totalStats = new TotalNginxStats(100, sizeStats, resources, codes, dates, protocols);
 
         LocalDate from = LocalDate.parse("2015-05-17");
         LocalDate to = LocalDate.parse("2015-05-18");
@@ -75,10 +60,10 @@ public class StatsReportTest {
 
         WriterService writerService = new WriterService();
 
-        //act
+        // act
         writerService.write(OutputFileExtension.JSON, context, outputFile);
 
-        //assert
+        // assert
         String json = Files.readString(outputFile, StandardCharsets.UTF_8);
         ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
         JsonNginxReport report = mapper.readValue(json, JsonNginxReport.class);
@@ -87,37 +72,17 @@ public class StatsReportTest {
 
         assertFalse(json.isBlank());
 
-        assertEquals(
-            context.totalNginxStats().totalRequestsCount(),
-            report.totalRequestsCount()
-        );
-        assertEquals(
-            context.totalNginxStats().responseSizeInBytes(),
-            report.responseSizeInBytes()
-        );
-        assertEquals(
-            context.totalNginxStats().resources(),
-            report.resources()
-        );
-        assertEquals(
-            context.totalNginxStats().responseCodes(),
-            report.responseCodes()
-        );
-        assertEquals(
-            context.totalNginxStats().requestsPerDate(),
-            report.requestsPerDate()
-        );
-        assertEquals(
-            context.totalNginxStats().uniqueProtocols(),
-            report.uniqueProtocols()
-        );
+        assertEquals(context.totalNginxStats().totalRequestsCount(), report.totalRequestsCount());
+        assertEquals(context.totalNginxStats().responseSizeInBytes(), report.responseSizeInBytes());
+        assertEquals(context.totalNginxStats().resources(), report.resources());
+        assertEquals(context.totalNginxStats().responseCodes(), report.responseCodes());
+        assertEquals(context.totalNginxStats().requestsPerDate(), report.requestsPerDate());
+        assertEquals(context.totalNginxStats().uniqueProtocols(), report.uniqueProtocols());
 
-        List<String> expectedFiles = context.files().stream()
-            .map(LogSource::getPath)
-            .toList();
+        List<String> expectedFiles =
+                context.files().stream().map(LogSource::getPath).toList();
 
         assertEquals(expectedFiles, report.files());
-
     }
 
     @Test
@@ -130,29 +95,15 @@ public class StatsReportTest {
 
         ResponseSizeStats sizeStats = new ResponseSizeStats(10.0, 20, 18.0);
 
-        List<ResourceStats> resources = List.of(
-            new ResourceStats("/index.html", 100L)
-        );
+        List<ResourceStats> resources = List.of(new ResourceStats("/index.html", 100L));
 
-        List<ResponseCodeStats> codes = List.of(
-            new ResponseCodeStats(200, 90),
-            new ResponseCodeStats(404, 10)
-        );
+        List<ResponseCodeStats> codes = List.of(new ResponseCodeStats(200, 90), new ResponseCodeStats(404, 10));
 
-        List<DateStats> dates = List.of(
-            new DateStats("2015-05-17", "Sunday", 100, 100.0)
-        );
+        List<DateStats> dates = List.of(new DateStats("2015-05-17", "Sunday", 100, 100.0));
 
         List<String> protocols = List.of("HTTP/1.1", "HTTP/2.0");
 
-        TotalNginxStats totalStats = new TotalNginxStats(
-            100,
-            sizeStats,
-            resources,
-            codes,
-            dates,
-            protocols
-        );
+        TotalNginxStats totalStats = new TotalNginxStats(100, sizeStats, resources, codes, dates, protocols);
 
         LocalDate from = LocalDate.parse("2015-05-17");
         LocalDate to = LocalDate.parse("2015-05-18");
@@ -162,10 +113,10 @@ public class StatsReportTest {
 
         WriterService writerService = new WriterService();
 
-        //act
+        // act
         writerService.write(OutputFileExtension.MARKDOWN, context, outputFile);
 
-        //assert
+        // assert
         String markdown = Files.readString(outputFile, StandardCharsets.UTF_8);
 
         assertTrue(Files.exists(outputFile));
@@ -176,25 +127,20 @@ public class StatsReportTest {
 
         assertTrue(markdown.contains("## Files"));
 
-        context.files().stream()
-            .map(LogSource::getPath)
-            .forEach(p ->
-                assertTrue(markdown.contains(p)));
+        context.files().stream().map(LogSource::getPath).forEach(p -> assertTrue(markdown.contains(p)));
 
         long totalRequests = context.totalNginxStats().totalRequestsCount();
         assertTrue(markdown.contains(Long.toString(totalRequests)));
 
-        assertTrue(
-            markdown.contains("# Resource"));
+        assertTrue(markdown.contains("# Resource"));
 
-        context.totalNginxStats().resources().forEach(r ->
-            assertTrue(markdown.contains(r.resource())));
+        context.totalNginxStats().resources().forEach(r -> assertTrue(markdown.contains(r.resource())));
 
-        context.totalNginxStats().responseCodes().forEach(code ->
-            assertTrue(markdown.contains(Integer.toString(code.code()))));
+        context.totalNginxStats()
+                .responseCodes()
+                .forEach(code -> assertTrue(markdown.contains(Integer.toString(code.code()))));
 
-        context.totalNginxStats().uniqueProtocols().forEach(protocol ->
-            assertTrue(markdown.contains(protocol)));
+        context.totalNginxStats().uniqueProtocols().forEach(protocol -> assertTrue(markdown.contains(protocol)));
     }
 
     @Test
@@ -207,29 +153,15 @@ public class StatsReportTest {
 
         ResponseSizeStats sizeStats = new ResponseSizeStats(10.0, 20, 18.0);
 
-        List<ResourceStats> resources = List.of(
-            new ResourceStats("/index.html", 100L)
-        );
+        List<ResourceStats> resources = List.of(new ResourceStats("/index.html", 100L));
 
-        List<ResponseCodeStats> codes = List.of(
-            new ResponseCodeStats(200, 90),
-            new ResponseCodeStats(404, 10)
-        );
+        List<ResponseCodeStats> codes = List.of(new ResponseCodeStats(200, 90), new ResponseCodeStats(404, 10));
 
-        List<DateStats> dates = List.of(
-            new DateStats("2015-05-17", "Sunday", 100, 100.0)
-        );
+        List<DateStats> dates = List.of(new DateStats("2015-05-17", "Sunday", 100, 100.0));
 
         List<String> protocols = List.of("HTTP/1.1", "HTTP/2.0");
 
-        TotalNginxStats totalStats = new TotalNginxStats(
-            100,
-            sizeStats,
-            resources,
-            codes,
-            dates,
-            protocols
-        );
+        TotalNginxStats totalStats = new TotalNginxStats(100, sizeStats, resources, codes, dates, protocols);
 
         LocalDate from = LocalDate.parse("2015-05-17");
         LocalDate to = LocalDate.parse("2015-05-18");
@@ -239,10 +171,10 @@ public class StatsReportTest {
 
         WriterService writerService = new WriterService();
 
-        //act
+        // act
         writerService.write(OutputFileExtension.MARKDOWN, context, outputFile);
 
-        //assert
+        // assert
         String adoc = Files.readString(outputFile, StandardCharsets.UTF_8);
 
         assertTrue(Files.exists(outputFile));
@@ -253,24 +185,19 @@ public class StatsReportTest {
 
         assertTrue(adoc.contains("Files"));
 
-        context.files().stream()
-            .map(LogSource::getPath)
-            .forEach(p ->
-                assertTrue(adoc.contains(p)));
+        context.files().stream().map(LogSource::getPath).forEach(p -> assertTrue(adoc.contains(p)));
 
         long totalRequests = context.totalNginxStats().totalRequestsCount();
         assertTrue(adoc.contains(Long.toString(totalRequests)));
 
-        assertTrue(
-            adoc.contains("Resource"));
+        assertTrue(adoc.contains("Resource"));
 
-        context.totalNginxStats().resources().forEach(r ->
-            assertTrue(adoc.contains(r.resource())));
+        context.totalNginxStats().resources().forEach(r -> assertTrue(adoc.contains(r.resource())));
 
-        context.totalNginxStats().responseCodes().forEach(code ->
-            assertTrue(adoc.contains(Integer.toString(code.code()))));
+        context.totalNginxStats()
+                .responseCodes()
+                .forEach(code -> assertTrue(adoc.contains(Integer.toString(code.code()))));
 
-        context.totalNginxStats().uniqueProtocols().forEach(protocol ->
-            assertTrue(adoc.contains(protocol)));
+        context.totalNginxStats().uniqueProtocols().forEach(protocol -> assertTrue(adoc.contains(protocol)));
     }
 }

@@ -21,7 +21,9 @@ public final class FileLogSource implements LogSource {
     }
 
     @Override
-    public String getPath() { return path.toString();}
+    public String getPath() {
+        return path.toString();
+    }
 
     @Override
     public Stream<String> lines() throws IOException {

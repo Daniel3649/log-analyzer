@@ -11,8 +11,7 @@ public final class FormatterUtils {
             return "_Period: not specified (all records used)_";
         }
         if (from != null && to != null) {
-            return "_Period: from %s to %s_"
-                .formatted(formatDate(from), formatDate(to));
+            return "_Period: from %s to %s_".formatted(formatDate(from), formatDate(to));
         }
         if (from != null) {
             return "_Period: from %s_".formatted(formatDate(from));

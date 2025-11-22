@@ -22,11 +22,11 @@ public enum OutputFileExtension {
 
     static {
         VALUES_STRING_SET = Arrays.stream(VALUES)
-            .map(format -> format.extension.toLowerCase())
-            .collect(Collectors.toSet());
+                .map(format -> format.extension.toLowerCase())
+                .collect(Collectors.toSet());
         VALUES_STRING_LIST = Arrays.stream(VALUES)
-            .map(format -> format.extension.toLowerCase())
-            .toList();
+                .map(format -> format.extension.toLowerCase())
+                .toList();
     }
 
     public static boolean contains(final String value) {

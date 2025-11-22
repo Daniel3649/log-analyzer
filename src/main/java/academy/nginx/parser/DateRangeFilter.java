@@ -30,11 +30,15 @@ public final class DateRangeFilter implements Predicate<ZonedDateTime> {
         Instant fromInclusiveInstant = null;
         Instant toExclusiveInstant = null;
 
-        if (fromInclusive != null) { fromInclusiveInstant = fromInclusive.toInstant();}
+        if (fromInclusive != null) {
+            fromInclusiveInstant = fromInclusive.toInstant();
+        }
 
         // по условию from и to являются границами временного интервала [from, to].
         // Для дальнейшего удобства к to прибавляется 1 день и рассматривается полуинтервал [from, toInclusive + 1)
-        if (toInclusive != null) { toExclusiveInstant = toInclusive.plusDays(ONE_DAY).toInstant();}
+        if (toInclusive != null) {
+            toExclusiveInstant = toInclusive.plusDays(ONE_DAY).toInstant();
+        }
 
         return new DateRangeFilter(fromInclusiveInstant, toExclusiveInstant);
     }
@@ -46,7 +50,9 @@ public final class DateRangeFilter implements Predicate<ZonedDateTime> {
     }
 
     private boolean isWithinRange(Instant value) {
-        if (fromInclusive != null && value.isBefore(fromInclusive)) { return false; }
+        if (fromInclusive != null && value.isBefore(fromInclusive)) {
+            return false;
+        }
         return toExclusive == null || value.isBefore(toExclusive);
     }
 }

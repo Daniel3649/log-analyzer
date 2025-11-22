@@ -6,8 +6,7 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.util.Locale;
 
 public class DateTimeFormats {
-    public static final DateTimeFormatter NGINX_LOG_DATETIME_FORMATTER =
-        new DateTimeFormatterBuilder()
+    public static final DateTimeFormatter NGINX_LOG_DATETIME_FORMATTER = new DateTimeFormatterBuilder()
             .parseCaseInsensitive()
             .appendPattern("dd/MMM/yyyy:HH:mm:ss Z")
             .toFormatter(Locale.US);

@@ -17,57 +17,50 @@ import academy.picocli.converters.Iso8601DateConverter;
 import academy.picocli.converters.OutputFileConverter;
 import academy.picocli.validators.PathArgumentValidator;
 import academy.validators.DateValidator;
-import picocli.CommandLine;
-import picocli.CommandLine.Option;
-import picocli.CommandLine.Command;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.stream.Stream;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
 
-@Command(name = "Application Example",
-    version = "Example 1.0",
-    mixinStandardHelpOptions = true)
+@Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
 public class Application implements Callable<Void> {
     @Option(
-        names = {"--path", "-p"},
-        description = "File paths for read logs",
-        arity = "1..*",
-        converter = PathArgumentValidator.class,
-        required = true
-    )
+            names = {"--path", "-p"},
+            description = "File paths for read logs",
+            arity = "1..*",
+            converter = PathArgumentValidator.class,
+            required = true)
     public List<String> paths;
 
     @Option(
-        names = "--from",
-        required = true,
-        description = "Start date/time (inclusive) in ISO-8601 format, for example: 2025-11-19",
-        converter = Iso8601DateConverter.class
-    )
+            names = "--from",
+            required = true,
+            description = "Start date/time (inclusive) in ISO-8601 format, for example: 2025-11-19",
+            converter = Iso8601DateConverter.class)
     private LocalDate from;
 
     @Option(
-        names = "--to",
-        required = true,
-        description = "Ending date/time (inclusive) in ISO-8601 format, for example: 2025-11-20",
-        converter = Iso8601DateConverter.class
-    )
+            names = "--to",
+            required = true,
+            description = "Ending date/time (inclusive) in ISO-8601 format, for example: 2025-11-20",
+            converter = Iso8601DateConverter.class)
     private LocalDate to;
 
     @Option(
-        names = {"--format", "-f"},
-        required = true,
-        description = "Output file format (JSON/MARKDOWN/ADOC)"
-    )
+            names = {"--format", "-f"},
+            required = true,
+            description = "Output file format (JSON/MARKDOWN/ADOC)")
     private OutputFileExtension outputFormat;
 
     @Option(
-        names = {"--output", "-o"},
-        required = true,
-        description = "output file for statistics",
-        converter = OutputFileConverter.class
-    )
+            names = {"--output", "-o"},
+            required = true,
+            description = "output file for statistics",
+            converter = OutputFileConverter.class)
     private Path outputFile;
 
     private static final int UNEXPECTED_ERROR_CODE = 1;
@@ -90,21 +83,22 @@ public class Application implements Callable<Void> {
     }
 
     private static void setExecutionExceptionHandler(CommandLine cmd) {
-        cmd.setExecutionExceptionHandler(
-            (ex, commandLine, _) -> {
-                Throwable cause = ex.getCause();
-                if (cause == null) { cause = ex;}
+        cmd.setExecutionExceptionHandler((ex, commandLine, parseResult) -> {
+            Throwable cause = ex.getCause();
+            if (cause == null) {
+                cause = ex;
+            }
 
-                commandLine.getErr().println(cause.getMessage());
-                if (cause instanceof LocalFileException ||
-                    cause instanceof RemoteFileException ||
-                    cause instanceof PathTypeException ||
-                    cause instanceof DateException) {
-                    return PROGRAM_USAGE_ERROR_CODE;
-                }
+            commandLine.getErr().println(cause.getMessage());
+            if (cause instanceof LocalFileException
+                    || cause instanceof RemoteFileException
+                    || cause instanceof PathTypeException
+                    || cause instanceof DateException) {
+                return PROGRAM_USAGE_ERROR_CODE;
+            }
 
-                return UNEXPECTED_ERROR_CODE;
-            });
+            return UNEXPECTED_ERROR_CODE;
+        });
     }
 
     @Override
@@ -126,5 +120,4 @@ public class Application implements Callable<Void> {
 
         return null;
     }
-
 }

@@ -28,7 +28,9 @@ public final class HttpLogSource implements LogSource {
     }
 
     @Override
-    public String getPath() { return uri.getPath();}
+    public String getPath() {
+        return uri.getPath();
+    }
 
     @Override
     public Stream<String> lines() throws IOException {
@@ -37,24 +39,27 @@ public final class HttpLogSource implements LogSource {
         return convertResponseBodyToStringStream(response);
     }
 
-
     private void checkResponseCode(HttpResponse<InputStream> response) {
         int code = response.statusCode();
         if (URIValidator.isNotSuccessfulCode(code)) {
             InputStream responseBody = response.body();
-            try { responseBody.close();}
-            catch (IOException ignore) {}
+            try {
+                responseBody.close();
+            } catch (IOException ignore) {
+            }
             throw new RemoteFileException("HTTP " + code + " for " + uri);
         }
     }
 
     private Stream<String> convertResponseBodyToStringStream(HttpResponse<InputStream> response) {
         InputStream body = response.body();
-        BufferedReader reader =
-            new BufferedReader(new InputStreamReader(body, StandardCharsets.UTF_8));
+        BufferedReader reader = new BufferedReader(new InputStreamReader(body, StandardCharsets.UTF_8));
         return reader.lines().onClose(() -> {
-            try {reader.close();}
-            catch (IOException e) {throw new UncheckedIOException(e);}
+            try {
+                reader.close();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
         });
     }
 
@@ -76,6 +81,4 @@ public final class HttpLogSource implements LogSource {
     public String toString() {
         return uri.toString();
     }
-
-
 }

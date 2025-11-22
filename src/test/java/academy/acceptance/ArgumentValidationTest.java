@@ -2,25 +2,24 @@ package academy.acceptance;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import academy.Application;
+import academy.exceptions.DateException;
+import academy.validators.DateValidator;
 import java.io.IOException;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.stream.Stream;
-import academy.Application;
-import academy.exceptions.DateException;
-import academy.validators.DateValidator;
-import org.junit.jupiter.params.provider.EmptySource;
-import picocli.CommandLine;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EmptySource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import picocli.CommandLine;
 import picocli.CommandLine.ParameterException;
 
 public class ArgumentValidationTest {
@@ -37,25 +36,19 @@ public class ArgumentValidationTest {
         Application cmdObj = new Application();
         CommandLine cmd = new CommandLine(cmdObj);
 
-        assertThrows(
-            ParameterException.class,
-            () -> cmd.parseArgs("--path", path.toString())
-        );
+        assertThrows(ParameterException.class, () -> cmd.parseArgs("--path", path.toString()));
     }
 
     @Test
     @DisplayName("На вход передан несуществующий удаленный файл")
     void test2() {
-        String noExistingURI = "https://raw.githubusercontent.com/elastic/examples/" +
-            "master/Common%20Data%20Formats/nginx_logs/nginx_log"; // если добавить в конец s, то ссылка валидная
+        String noExistingURI = "https://raw.githubusercontent.com/elastic/examples/"
+                + "master/Common%20Data%20Formats/nginx_logs/nginx_log"; // если добавить в конец s, то ссылка валидная
 
         Application cmdObj = new Application();
         CommandLine cmd = new CommandLine(cmdObj);
 
-        assertThrows(
-            ParameterException.class,
-            () -> cmd.parseArgs("--path", noExistingURI)
-        );
+        assertThrows(ParameterException.class, () -> cmd.parseArgs("--path", noExistingURI));
     }
 
     @ParameterizedTest
@@ -69,10 +62,7 @@ public class ArgumentValidationTest {
         Application cmdObj = new Application();
         CommandLine cmd = new CommandLine(cmdObj);
 
-        assertThrows(
-            ParameterException.class,
-            () -> cmd.parseArgs("--path", path.toString())
-        );
+        assertThrows(ParameterException.class, () -> cmd.parseArgs("--path", path.toString()));
     }
 
     @ParameterizedTest
@@ -83,15 +73,9 @@ public class ArgumentValidationTest {
         Application cmdObj = new Application();
         CommandLine cmd = new CommandLine(cmdObj);
 
-        assertThrows(
-            ParameterException.class,
-            () -> cmd.parseArgs("--from", from)
-        );
+        assertThrows(ParameterException.class, () -> cmd.parseArgs("--from", from));
 
-        assertThrows(
-            ParameterException.class,
-            () -> cmd.parseArgs("--to", from)
-        );
+        assertThrows(ParameterException.class, () -> cmd.parseArgs("--to", from));
     }
 
     @ParameterizedTest
@@ -101,10 +85,7 @@ public class ArgumentValidationTest {
         Application cmdObj = new Application();
         CommandLine cmd = new CommandLine(cmdObj);
 
-        assertThrows(
-            ParameterException.class,
-            () -> cmd.parseArgs("--format", format)
-        );
+        assertThrows(ParameterException.class, () -> cmd.parseArgs("--format", format));
     }
 
     @ParameterizedTest
@@ -116,10 +97,7 @@ public class ArgumentValidationTest {
         Application cmdObj = new Application();
         CommandLine cmd = new CommandLine(cmdObj);
 
-        assertThrows(
-            ParameterException.class,
-            () -> cmd.parseArgs("--output", path.toString())
-        );
+        assertThrows(ParameterException.class, () -> cmd.parseArgs("--output", path.toString()));
     }
 
     @Test
@@ -132,10 +110,7 @@ public class ArgumentValidationTest {
         Application cmdObj = new Application();
         CommandLine cmd = new CommandLine(cmdObj);
 
-        assertThrows(
-            ParameterException.class,
-            () -> cmd.parseArgs("--output", path.toString())
-        );
+        assertThrows(ParameterException.class, () -> cmd.parseArgs("--output", path.toString()));
     }
 
     @ParameterizedTest
@@ -146,9 +121,8 @@ public class ArgumentValidationTest {
         CommandLine cmd = new CommandLine(cmdObj);
 
         assertThrows(
-            ParameterException.class,
-            () -> cmd.parseArgs(argument) // не передается значение параметра argument
-        );
+                ParameterException.class, () -> cmd.parseArgs(argument) // не передается значение параметра argument
+                );
     }
 
     @ParameterizedTest
@@ -158,10 +132,7 @@ public class ArgumentValidationTest {
         Application cmdObj = new Application();
         CommandLine cmd = new CommandLine(cmdObj);
 
-        assertThrows(
-            ParameterException.class,
-            () -> cmd.parseArgs(argument, "1")
-        );
+        assertThrows(ParameterException.class, () -> cmd.parseArgs(argument, "1"));
     }
 
     @Test

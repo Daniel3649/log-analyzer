@@ -2,13 +2,11 @@ package academy.nginx.statistics;
 
 import academy.date.DateTimeFormats;
 import academy.nginx.models.NginxLog;
-import academy.nginx.statistics.models.ResponseCodeStats;
 import academy.nginx.statistics.models.DateStats;
 import academy.nginx.statistics.models.ResourceStats;
+import academy.nginx.statistics.models.ResponseCodeStats;
 import academy.nginx.statistics.models.ResponseSizeStats;
 import academy.nginx.statistics.models.TotalNginxStats;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
@@ -20,6 +18,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public final class NginxStatsCalculator {
     private static final double PERCENTAGE_MULTIPLIER = 100.0;
@@ -55,34 +55,23 @@ public final class NginxStatsCalculator {
         List<String> uniqueProtocols = getUniqueProtocols(stats);
 
         return new TotalNginxStats(
-            stats.totalRequests,
-            responseSizeStats,
-            popularUriStats,
-            responseCodeStats,
-            dateStats,
-            uniqueProtocols
-        );
+                stats.totalRequests, responseSizeStats, popularUriStats, responseCodeStats, dateStats, uniqueProtocols);
     }
 
     private TotalNginxStats createEmptyStatistics() {
         return new TotalNginxStats(
-            NO_REQUESTS,
-            new ResponseSizeStats(ZERO_AVERAGE_BODY_SIZE, ZERO_BODY_SIZE, ZERO_BODY_SIZE),
-            List.of(),
-            List.of(),
-            List.of(),
-            List.of()
-        );
+                NO_REQUESTS,
+                new ResponseSizeStats(ZERO_AVERAGE_BODY_SIZE, ZERO_BODY_SIZE, ZERO_BODY_SIZE),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of());
     }
 
     private ResponseSizeStats createResponseSizeStats(IntermediateNginxStats stats) {
         double averageBodyBytes = calculateAverage(stats);
         long percentile95 = calculatePercentile95(stats);
-        return new ResponseSizeStats(
-            averageBodyBytes,
-            stats.maxBodyBytes,
-            percentile95
-        );
+        return new ResponseSizeStats(averageBodyBytes, stats.maxBodyBytes, percentile95);
     }
 
     private double calculateAverage(IntermediateNginxStats stats) {
@@ -114,32 +103,31 @@ public final class NginxStatsCalculator {
 
     private List<ResourceStats> get10MostPopularUriStats(IntermediateNginxStats stats) {
         return stats.uriCounts.entrySet().stream()
-            .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-            .limit(TOP_RESOURCES_LIMIT)
-            .map(e -> new ResourceStats(e.getKey(), e.getValue()))
-            .toList();
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .limit(TOP_RESOURCES_LIMIT)
+                .map(e -> new ResourceStats(e.getKey(), e.getValue()))
+                .toList();
     }
 
     private List<ResponseCodeStats> getResponseCodeStats(IntermediateNginxStats stats) {
         return stats.statusCounts.entrySet().stream()
-            .sorted(Map.Entry.<Integer, Long>comparingByValue().reversed())
-            .map(e -> new ResponseCodeStats(e.getKey(), e.getValue()))
-            .toList();
+                .sorted(Map.Entry.<Integer, Long>comparingByValue().reversed())
+                .map(e -> new ResponseCodeStats(e.getKey(), e.getValue()))
+                .toList();
     }
 
     private List<DateStats> getDateStats(IntermediateNginxStats stats) {
         return stats.dateCounts.entrySet().stream()
-            .sorted(Map.Entry.comparingByKey())
-            .map(e -> {
-                String date = e.getKey().format(DateTimeFormatter.ISO_LOCAL_DATE);
-                String dayOfWeek = e.getKey().getDayOfWeek().
-                    getDisplayName(TextStyle.FULL, Locale.ENGLISH);;
-                double percentWithoutRound =
-                    PERCENTAGE_MULTIPLIER * e.getValue() / (double) stats.totalRequests;
-                double percent = roundTo2Decimals(percentWithoutRound);
-                return new DateStats(date, dayOfWeek, e.getValue(), percent);
-            })
-            .toList();
+                .sorted(Map.Entry.comparingByKey())
+                .map(e -> {
+                    String date = e.getKey().format(DateTimeFormatter.ISO_LOCAL_DATE);
+                    String dayOfWeek = e.getKey().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+                    ;
+                    double percentWithoutRound = PERCENTAGE_MULTIPLIER * e.getValue() / (double) stats.totalRequests;
+                    double percent = roundTo2Decimals(percentWithoutRound);
+                    return new DateStats(date, dayOfWeek, e.getValue(), percent);
+                })
+                .toList();
     }
 
     private List<String> getUniqueProtocols(IntermediateNginxStats stats) {
@@ -173,9 +161,9 @@ public final class NginxStatsCalculator {
             String uri = log.request().uri();
             uriCounts.merge(uri, SINGLE_OCCURRENCE, Long::sum);
 
-            LocalDate date = log.timeLocal().
-                withZoneSameInstant(DateTimeFormats.APP_ZONE_ID).
-                toLocalDate();
+            LocalDate date = log.timeLocal()
+                    .withZoneSameInstant(DateTimeFormats.APP_ZONE_ID)
+                    .toLocalDate();
 
             dateCounts.merge(date, SINGLE_OCCURRENCE, Long::sum);
 

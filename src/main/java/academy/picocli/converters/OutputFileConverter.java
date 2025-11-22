@@ -1,11 +1,11 @@
 package academy.picocli.converters;
 
 import academy.validators.FilePathValidator;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 public final class OutputFileConverter implements CommandLine.ITypeConverter<Path> {
     private static final Logger logger = LoggerFactory.getLogger(OutputFileConverter.class);

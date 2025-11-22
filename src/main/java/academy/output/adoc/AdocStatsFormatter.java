@@ -1,6 +1,5 @@
 package academy.output.adoc;
 
-
 import academy.logsource.sources.LogSource;
 import academy.nginx.statistics.models.DateStats;
 import academy.nginx.statistics.models.ResourceStats;
@@ -9,7 +8,6 @@ import academy.nginx.statistics.models.ResponseSizeStats;
 import academy.output.OutputContext;
 import academy.output.StatsFormatter;
 import academy.output.utils.FormatterUtils;
-
 import java.io.IOException;
 
 public class AdocStatsFormatter implements StatsFormatter {
@@ -49,8 +47,8 @@ public class AdocStatsFormatter implements StatsFormatter {
     private void appendSummarySection(StringBuilder sb, OutputContext context) {
         sb.append("== Summary").append(NEW_PARAGRAPH);
         sb.append("* Total requests: ")
-            .append(context.totalNginxStats().totalRequestsCount())
-            .append(NEW_PARAGRAPH);
+                .append(context.totalNginxStats().totalRequestsCount())
+                .append(NEW_PARAGRAPH);
     }
 
     private void appendResponseSizeSection(StringBuilder sb, OutputContext context) {
@@ -59,9 +57,15 @@ public class AdocStatsFormatter implements StatsFormatter {
         sb.append("=== Response size in bytes").append(NEW_PARAGRAPH);
         sb.append("|===").append(NEW_LINE);
         sb.append("| Metric | Value").append(NEW_PARAGRAPH);
-        sb.append("| Average | ").append(FormatterUtils.formatDouble(size.average())).append(NEW_LINE);
-        sb.append("| Max     | ").append(FormatterUtils.formatDouble(size.max())).append(NEW_LINE);
-        sb.append("| P95     | ").append(FormatterUtils.formatDouble(size.p95())).append(NEW_LINE);
+        sb.append("| Average | ")
+                .append(FormatterUtils.formatDouble(size.average()))
+                .append(NEW_LINE);
+        sb.append("| Max     | ")
+                .append(FormatterUtils.formatDouble(size.max()))
+                .append(NEW_LINE);
+        sb.append("| P95     | ")
+                .append(FormatterUtils.formatDouble(size.p95()))
+                .append(NEW_LINE);
         sb.append("|===").append(NEW_PARAGRAPH);
     }
 
@@ -77,10 +81,10 @@ public class AdocStatsFormatter implements StatsFormatter {
 
         for (ResourceStats r : resources) {
             sb.append("| `")
-                .append(r.resource())
-                .append("` | ")
-                .append(r.totalRequestsCount())
-                .append(NEW_LINE);
+                    .append(r.resource())
+                    .append("` | ")
+                    .append(r.totalRequestsCount())
+                    .append(NEW_LINE);
         }
         sb.append("|===").append(NEW_PARAGRAPH);
     }
@@ -97,10 +101,10 @@ public class AdocStatsFormatter implements StatsFormatter {
 
         for (ResponseCodeStats c : codes) {
             sb.append("| ")
-                .append(c.code())
-                .append(" | ")
-                .append(c.totalResponsesCount())
-                .append(NEW_LINE);
+                    .append(c.code())
+                    .append(" | ")
+                    .append(c.totalResponsesCount())
+                    .append(NEW_LINE);
         }
         sb.append("|===").append(NEW_PARAGRAPH);
     }
@@ -117,14 +121,14 @@ public class AdocStatsFormatter implements StatsFormatter {
 
         for (DateStats d : perDate) {
             sb.append("| ")
-                .append(d.date())
-                .append(" | ")
-                .append(d.dayOfWeek())
-                .append(" | ")
-                .append(d.totalRequestsCount())
-                .append(" | ")
-                .append(FormatterUtils.formatDouble(d.totalRequestsPercentage()))
-                .append(NEW_LINE);
+                    .append(d.date())
+                    .append(" | ")
+                    .append(d.dayOfWeek())
+                    .append(" | ")
+                    .append(d.totalRequestsCount())
+                    .append(" | ")
+                    .append(FormatterUtils.formatDouble(d.totalRequestsPercentage()))
+                    .append(NEW_LINE);
         }
         sb.append("|===").append(NEW_PARAGRAPH);
     }

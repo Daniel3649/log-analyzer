@@ -1,5 +1,8 @@
 package academy.logsource.parser;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import academy.exceptions.LocalFileException;
 import academy.exceptions.RemoteFileException;
 import academy.httpcaller.HttpCaller;
@@ -7,17 +10,14 @@ import academy.httpcaller.HttpCallersFactory;
 import academy.logsource.sources.FileLogSource;
 import academy.logsource.sources.HttpLogSource;
 import academy.logsource.sources.LogSource;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 public class LogSourceParserTest {
     @TempDir
@@ -26,7 +26,7 @@ public class LogSourceParserTest {
     @Test
     @DisplayName("Создание списка объектов LogSource на основе локальных путей файлов")
     void parse_givenLocalPlainFilePaths_returnLogSourceList() throws IOException {
-        //arrange
+        // arrange
         Path firstFile = tempDir.resolve("first.txt");
         Path secondFile = tempDir.resolve("second.log");
         List<String> paths = List.of(firstFile.toString(), secondFile.toString());
@@ -39,19 +39,19 @@ public class LogSourceParserTest {
 
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        //act
+        // act
         List<LogSource> actualLogSources = logSourceParser.parse(paths);
 
-        //assert
+        // assert
         assertThat(actualLogSources).isEqualTo(expectedLogSources);
     }
 
     @Test
     @DisplayName("Создание списка из объекта LogSource на основе uri удаленного файла")
     void parse_givenURI_returnLogSourceList() throws IOException {
-        //arrange
+        // arrange
         String uri =
-            "https://raw.githubusercontent.com/elastic/examples/master/Common%20Data%20Formats/nginx_logs/nginx_logs";
+                "https://raw.githubusercontent.com/elastic/examples/master/Common%20Data%20Formats/nginx_logs/nginx_logs";
         List<String> paths = List.of(uri);
 
         HttpCaller<InputStream> caller = HttpCallersFactory.getInputStream();
@@ -60,17 +60,17 @@ public class LogSourceParserTest {
 
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        //act
+        // act
         List<LogSource> actualLogSources = logSourceParser.parse(paths);
 
-        //assert
+        // assert
         assertThat(actualLogSources).isEqualTo(expectedLogSources);
     }
 
     @Test
     @DisplayName("Создание списка из объекта LogSource на основе путей локальных файлов с glob шаблонами")
     void parse_givenGlobFilePatterns_returnLogSourceList() throws IOException {
-       //arrange
+        // arrange
         Path firstFile = tempDir.resolve("first.txt");
         Path secondFile = tempDir.resolve("second.log");
         Path thirdFile = tempDir.resolve("third.doc");
@@ -95,10 +95,10 @@ public class LogSourceParserTest {
 
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        //act
+        // act
         List<LogSource> actualLogSources = logSourceParser.parse(paths);
 
-        //assert
+        // assert
         assertThat(actualLogSources).isEqualTo(expectedLogSources);
     }
 
@@ -110,21 +110,19 @@ public class LogSourceParserTest {
         List<String> paths = List.of(notExistedPath.toString());
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        assertThrows(LocalFileException.class,
-            () -> logSourceParser.parse(paths));
+        assertThrows(LocalFileException.class, () -> logSourceParser.parse(paths));
     }
 
     @Test
     @DisplayName("Передача URI несуществующего удаленного файла")
     void parse_givenNotExistedRemoteFileURI_throwException() {
-        String noExistingURI = "https://raw.githubusercontent.com/elastic/examples/" +
-            "master/Common%20Data%20Formats/nginx_logs/nginx_log"; // если добавить в конец s, то ссылка валидная
+        String noExistingURI = "https://raw.githubusercontent.com/elastic/examples/"
+                + "master/Common%20Data%20Formats/nginx_logs/nginx_log"; // если добавить в конец s, то ссылка валидная
 
         List<String> paths = List.of(noExistingURI);
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        assertThrows(RemoteFileException.class,
-            () -> logSourceParser.parse(paths));
+        assertThrows(RemoteFileException.class, () -> logSourceParser.parse(paths));
     }
 
     @Test
@@ -136,11 +134,7 @@ public class LogSourceParserTest {
         List<String> paths = List.of(path.toString());
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        assertThrows(
-            LocalFileException.class,
-            () -> logSourceParser.parse(paths)
-        );
-
+        assertThrows(LocalFileException.class, () -> logSourceParser.parse(paths));
     }
 
     @Test
@@ -151,7 +145,6 @@ public class LogSourceParserTest {
         List<String> paths = List.of(incorrectPath.toString());
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        assertThrows(LocalFileException.class,
-            () -> logSourceParser.parse(paths));
+        assertThrows(LocalFileException.class, () -> logSourceParser.parse(paths));
     }
 }

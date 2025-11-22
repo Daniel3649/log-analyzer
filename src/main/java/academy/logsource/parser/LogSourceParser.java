@@ -9,8 +9,6 @@ import academy.logsource.sources.HttpLogSource;
 import academy.logsource.sources.LogSource;
 import academy.validators.FilePathValidator;
 import academy.validators.URIValidator;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import java.io.IOException;
 import java.nio.file.FileSystem;
 import java.nio.file.Files;
@@ -20,6 +18,8 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public final class LogSourceParser {
     private static final Logger log = LogManager.getLogger(LogSourceParser.class);
@@ -98,24 +98,24 @@ public final class LogSourceParser {
         return patternPath.subpath(firstSegmentWithGlob, nameCount);
     }
 
-    private void addSuitableFilesResources(Path prefixPathWithoutGlob, Path suffixPathWithGlob,
-                                           List<LogSource> logSources) throws IOException {
+    private void addSuitableFilesResources(
+            Path prefixPathWithoutGlob, Path suffixPathWithGlob, List<LogSource> logSources) throws IOException {
         FileSystem fileSystem = prefixPathWithoutGlob.getFileSystem();
         PathMatcher matcher = fileSystem.getPathMatcher("glob:" + suffixPathWithGlob.toString());
 
         try (Stream<Path> paths = Files.walk(prefixPathWithoutGlob)) {
             paths.forEach(path -> {
-                    Path relativePath = prefixPathWithoutGlob.relativize(path);
-                    if (matcher.matches(relativePath)) {
-                        try {
-                            FilePathValidator.validateFileForRead(path);
-                            LogSource logSource = new FileLogSource(path.toString());
-                            logSources.add(logSource);
-                        } catch (LocalFileException e) {
-                            log.warn("Failed to add local file: {}. {}", path, e.getMessage());
-                        }
+                Path relativePath = prefixPathWithoutGlob.relativize(path);
+                if (matcher.matches(relativePath)) {
+                    try {
+                        FilePathValidator.validateFileForRead(path);
+                        LogSource logSource = new FileLogSource(path.toString());
+                        logSources.add(logSource);
+                    } catch (LocalFileException e) {
+                        log.warn("Failed to add local file: {}. {}", path, e.getMessage());
                     }
-                });
+                }
+            });
         }
     }
 }
