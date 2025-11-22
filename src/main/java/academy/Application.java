@@ -10,14 +10,17 @@ import academy.nginx.models.NginxLog;
 import academy.nginx.parser.NginxLogsParser;
 import academy.nginx.statistics.NginxStatsCalculator;
 import academy.nginx.statistics.models.TotalNginxStats;
+import academy.output.OutputContext;
+import academy.output.OutputFileExtension;
+import academy.output.service.WriterService;
 import academy.picocli.converters.Iso8601DateConverter;
+import academy.picocli.converters.OutputFileConverter;
 import academy.picocli.validators.PathArgumentValidator;
 import academy.validators.DateValidator;
 import picocli.CommandLine;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Command;
-import java.io.IOException;
-import java.io.UncheckedIOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -52,11 +55,27 @@ public class Application implements Callable<Void> {
     )
     private LocalDate to;
 
+    @Option(
+        names = {"--format", "-f"},
+        required = true,
+        description = "Output file format (JSON/MARKDOWN/ADOC)"
+    )
+    private OutputFileExtension outputFormat;
+
+    @Option(
+        names = {"--output", "-o"},
+        required = true,
+        description = "output file for statistics",
+        converter = OutputFileConverter.class
+    )
+    private Path outputFile;
+
     private static final int UNEXPECTED_ERROR_CODE = 1;
     private static final int PROGRAM_USAGE_ERROR_CODE = 2;
 
     public static void main(String[] args) {
         CommandLine cmd = new CommandLine(new Application());
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
         setParameterExceptionHandler(cmd);
         setExecutionExceptionHandler(cmd);
         int exitCode = cmd.execute(args);
@@ -72,7 +91,7 @@ public class Application implements Callable<Void> {
 
     private static void setExecutionExceptionHandler(CommandLine cmd) {
         cmd.setExecutionExceptionHandler(
-            (ex, commandLine, parseResult) -> {
+            (ex, commandLine, _) -> {
                 Throwable cause = ex.getCause();
                 if (cause == null) { cause = ex;}
 
@@ -100,6 +119,10 @@ public class Application implements Callable<Void> {
 
         NginxStatsCalculator nginxStatsCalculator = new NginxStatsCalculator();
         TotalNginxStats totalNginxStats = nginxStatsCalculator.calculate(logs);
+
+        WriterService writerService = new WriterService();
+        OutputContext outputContext = new OutputContext(logSources, totalNginxStats, from, to);
+        writerService.write(outputFormat, outputContext, outputFile);
 
         return null;
     }

@@ -1,17 +1,22 @@
 package academy.nginx.statistics;
 
+import academy.date.DateTimeFormats;
 import academy.nginx.models.NginxLog;
 import academy.nginx.statistics.models.ResponseCodeStats;
 import academy.nginx.statistics.models.DateStats;
 import academy.nginx.statistics.models.ResourceStats;
 import academy.nginx.statistics.models.ResponseSizeStats;
 import academy.nginx.statistics.models.TotalNginxStats;
-import java.time.DayOfWeek;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -27,10 +32,15 @@ public final class NginxStatsCalculator {
     private static final long ZERO_BODY_SIZE = 0L;
     private static final long INITIAL_MAX_BODY_BYTES = Long.MIN_VALUE;
 
+    private static final Logger logger = LogManager.getLogger(NginxStatsCalculator.class);
+
     public TotalNginxStats calculate(Stream<NginxLog> logs) {
+        logger.info("Start calculating Nginx stats");
         IntermediateNginxStats stats = new IntermediateNginxStats();
         logs.sequential().forEach(stats::add);
-        return convertIntermediateToTotalStats(stats);
+        TotalNginxStats totalNginxStats = convertIntermediateToTotalStats(stats);
+        logger.info("Finish calculating Nginx stats");
+        return totalNginxStats;
     }
 
     private TotalNginxStats convertIntermediateToTotalStats(IntermediateNginxStats stats) {
@@ -112,7 +122,7 @@ public final class NginxStatsCalculator {
 
     private List<ResponseCodeStats> getResponseCodeStats(IntermediateNginxStats stats) {
         return stats.statusCounts.entrySet().stream()
-            .sorted(Map.Entry.comparingByKey())
+            .sorted(Map.Entry.<Integer, Long>comparingByValue().reversed())
             .map(e -> new ResponseCodeStats(e.getKey(), e.getValue()))
             .toList();
     }
@@ -121,8 +131,9 @@ public final class NginxStatsCalculator {
         return stats.dateCounts.entrySet().stream()
             .sorted(Map.Entry.comparingByKey())
             .map(e -> {
-                LocalDate date = e.getKey();
-                DayOfWeek dayOfWeek = e.getKey().getDayOfWeek();
+                String date = e.getKey().format(DateTimeFormatter.ISO_LOCAL_DATE);
+                String dayOfWeek = e.getKey().getDayOfWeek().
+                    getDisplayName(TextStyle.FULL, Locale.ENGLISH);;
                 double percentWithoutRound =
                     PERCENTAGE_MULTIPLIER * e.getValue() / (double) stats.totalRequests;
                 double percent = roundTo2Decimals(percentWithoutRound);
@@ -132,9 +143,7 @@ public final class NginxStatsCalculator {
     }
 
     private List<String> getUniqueProtocols(IntermediateNginxStats stats) {
-        return stats.protocols.stream()
-            .sorted()
-            .toList();
+        return stats.protocols.stream().sorted().toList();
     }
 
     private static class IntermediateNginxStats {
@@ -164,7 +173,10 @@ public final class NginxStatsCalculator {
             String uri = log.request().uri();
             uriCounts.merge(uri, SINGLE_OCCURRENCE, Long::sum);
 
-            LocalDate date = log.timeLocal().toLocalDate();
+            LocalDate date = log.timeLocal().
+                withZoneSameInstant(DateTimeFormats.APP_ZONE_ID).
+                toLocalDate();
+
             dateCounts.merge(date, SINGLE_OCCURRENCE, Long::sum);
 
             protocols.add(log.request().protocol());

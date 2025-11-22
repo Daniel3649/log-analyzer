@@ -1,7 +1,5 @@
 package academy.acceptance;
 
-import static org.junit.jupiter.api.Assertions.fail;
-
 import academy.nginx.models.HttpRequest;
 import academy.nginx.models.NginxLog;
 import academy.nginx.statistics.NginxStatsCalculator;
@@ -12,8 +10,6 @@ import academy.nginx.statistics.models.ResponseSizeStats;
 import academy.nginx.statistics.models.TotalNginxStats;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -90,8 +86,8 @@ public class StatsCalculationTest {
                 new ResourceStats("/index.html", 1L)),
             List.of(new ResponseCodeStats(200, 2L), new ResponseCodeStats(302, 1L),
                 new ResponseCodeStats(404, 1L)),
-            List.of(new DateStats(LocalDate.of(2000, 10, 10), DayOfWeek.TUESDAY, 1, 25),
-                new DateStats(LocalDate.of(2000, 10, 11), DayOfWeek.WEDNESDAY, 3, 75)),
+            List.of(new DateStats("2000-10-10", "Tuesday", 1, 25),
+                new DateStats("2000-10-11", "Wednesday", 3, 75)),
             List.of("HTTP/1.1", "HTTP/2.1", "HTTP/3.1")
             );
         NginxStatsCalculator nginxStatsCalculator = new NginxStatsCalculator();

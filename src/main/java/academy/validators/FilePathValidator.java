@@ -2,16 +2,14 @@ package academy.validators;
 
 import academy.exceptions.LocalFileException;
 import academy.file.FileUtils;
-import java.io.IOException;
+import academy.logsource.parser.InputFileExtension;
+import academy.output.OutputFileExtension;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
-import java.util.Set;
 
 public final class FilePathValidator {
-    private static final Set<String> ALLOWED_FILE_EXTENSIONS = Set.of("txt", "log");
-
     private FilePathValidator() {}
 
     public static void validateFileForRead(Path path) {
@@ -27,8 +25,8 @@ public final class FilePathValidator {
         if (!Files.isReadable(path)) {
             throw new LocalFileException("File is not readable: " + path);
         }
-        if (!hasValidExtension(path)) {
-            throw new LocalFileException("File extension is not valid: " + path + ". Should be one of " + ALLOWED_FILE_EXTENSIONS);
+        if (hasNoValidExtensionForRead(path)) {
+            throw new LocalFileException("File extension is not valid: " + path + ". Should be one of " + InputFileExtension.getValuesStringList());
         }
     }
 
@@ -44,9 +42,37 @@ public final class FilePathValidator {
         }
     }
 
-    private static boolean hasValidExtension(Path path) {
+    public static void validateFileForWrite(Path path) {
+        if (path == null) {
+            throw new IllegalArgumentException("Path must not be null");
+        }
+        if (hasNoValidExtensionForWrite(path)) {
+            throw new LocalFileException("File extension is not valid: " + path +
+                ". Should be one of " + OutputFileExtension.getValuesStringList());
+        }
+        if (Files.exists(path)) {
+            throw new LocalFileException("File already exists: " + path);
+        }
+
+        Path parent = path.getParent();
+        if (parent == null) return;
+
+        if (!Files.isDirectory(parent)) {
+            throw new LocalFileException("Parent is not a directory: " + path);
+        }
+        if (!Files.isWritable(parent)) {
+            throw new LocalFileException("Directory is not readable: " + path);
+        }
+    }
+
+    private static boolean hasNoValidExtensionForRead(Path path) {
         Optional<String> extension = FileUtils.getFileExtension(path);
-        return extension.filter(ALLOWED_FILE_EXTENSIONS::contains).isPresent();
+        return extension.filter(InputFileExtension::contains).isEmpty();
+    }
+
+    private static boolean hasNoValidExtensionForWrite(Path path) {
+        Optional<String> extension = FileUtils.getFileExtension(path);
+        return extension.filter(OutputFileExtension::contains).isEmpty();
     }
 
     public static void validateFileForRead(String path) {

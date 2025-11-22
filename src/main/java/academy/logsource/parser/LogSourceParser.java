@@ -49,7 +49,7 @@ public final class LogSourceParser {
         logSources.add(logSource);
     }
 
-    private void validateAndAddLocalFileResource(String path, List<LogSource> logSources) throws IOException {
+    private void validateAndAddLocalFileResource(String path, List<LogSource> logSources) {
         FilePathValidator.validateFileForRead(path);
         LogSource logSource = new FileLogSource(path);
         logSources.add(logSource);

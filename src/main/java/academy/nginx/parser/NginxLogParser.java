@@ -1,6 +1,6 @@
 package academy.nginx.parser;
 
-import academy.date.ZonedDateTimeParsers;
+import academy.date.DateTimeFormats;
 import academy.nginx.models.HttpRequest;
 import academy.nginx.models.NginxLog;
 import org.apache.logging.log4j.LogManager;
@@ -75,7 +75,7 @@ public final class NginxLogParser {
 
         ZonedDateTime timeLocal;
         try {
-            timeLocal = ZonedDateTimeParsers.parseNginxTime(timeLocalRaw);
+            timeLocal = ZonedDateTime.parse(timeLocalRaw, DateTimeFormats.NGINX_LOG_DATETIME_FORMATTER);
         } catch (DateTimeParseException e) {
             logger.warn("Failed to parse log line: {}. Incorrect date format: {}", line, timeLocalRaw);
             return Optional.empty();

@@ -38,7 +38,7 @@ public final class HttpLogSource implements LogSource {
     }
 
 
-    private void checkResponseCode(HttpResponse<InputStream> response) throws IOException {
+    private void checkResponseCode(HttpResponse<InputStream> response) {
         int code = response.statusCode();
         if (URIValidator.isNotSuccessfulCode(code)) {
             InputStream responseBody = response.body();

@@ -1,7 +1,5 @@
 package academy.acceptance;
 
-import static org.junit.jupiter.api.Assertions.fail;
-
 import academy.httpcaller.HttpCaller;
 import academy.httpcaller.HttpCallersFactory;
 import academy.logsource.sources.FileLogSource;

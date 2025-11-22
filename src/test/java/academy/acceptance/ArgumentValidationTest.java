@@ -1,8 +1,6 @@
 package academy.acceptance;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
 
@@ -75,7 +73,6 @@ public class ArgumentValidationTest {
             ParameterException.class,
             () -> cmd.parseArgs("--path", path.toString())
         );
-
     }
 
     @ParameterizedTest
@@ -101,34 +98,70 @@ public class ArgumentValidationTest {
     @ValueSource(strings = "txt")
     @DisplayName("Результаты запрошены в неподдерживаемом формате {0}")
     void test5(String format) {
-        fail("Not implemented yet");
+        Application cmdObj = new Application();
+        CommandLine cmd = new CommandLine(cmdObj);
+
+        assertThrows(
+            ParameterException.class,
+            () -> cmd.parseArgs("--format", format)
+        );
     }
 
     @ParameterizedTest
     @MethodSource("test6ArgumentsSource")
-    @DisplayName("По пути в аргументе --output указан файл с некоректным расширением")
+    @DisplayName("По пути в аргументе --output указан файл с некорректным расширением")
     void test6(String format, String output) {
-        fail("Not implemented yet");
+        Path path = tempDir.resolve(output);
+
+        Application cmdObj = new Application();
+        CommandLine cmd = new CommandLine(cmdObj);
+
+        assertThrows(
+            ParameterException.class,
+            () -> cmd.parseArgs("--output", path.toString())
+        );
     }
 
     @Test
     @DisplayName("По пути в аргументе --output уже существует файл")
-    void test7() {
-        fail("Not implemented yet");
+    void test7() throws IOException {
+        String fileName = "existedFile.json";
+        Path path = tempDir.resolve(fileName);
+        Files.createFile(path);
+
+        Application cmdObj = new Application();
+        CommandLine cmd = new CommandLine(cmdObj);
+
+        assertThrows(
+            ParameterException.class,
+            () -> cmd.parseArgs("--output", path.toString())
+        );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"--path", "--output", "--format", "-p", "-o", "-f"})
     @DisplayName("На вход не передан обязательный параметр \"{0}\"")
     void test8(String argument) {
-        fail("Not implemented yet");
+        Application cmdObj = new Application();
+        CommandLine cmd = new CommandLine(cmdObj);
+
+        assertThrows(
+            ParameterException.class,
+            () -> cmd.parseArgs(argument) // не передается значение параметра argument
+        );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"--input", "--filter"})
     @DisplayName("На вход передан неподдерживаемый параметр \"{0}\"")
     void test9(String argument) {
-        fail("Not implemented yet");
+        Application cmdObj = new Application();
+        CommandLine cmd = new CommandLine(cmdObj);
+
+        assertThrows(
+            ParameterException.class,
+            () -> cmd.parseArgs(argument, "1")
+        );
     }
 
     @Test
