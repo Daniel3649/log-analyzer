@@ -19,8 +19,10 @@ public final class DateRangeFilter implements Predicate<ZonedDateTime> {
     }
 
     public static DateRangeFilter createWithUTCZoneId(LocalDate from, LocalDate to) {
-        ZonedDateTime fromZonedDateTime = from.atStartOfDay(DateTimeFormats.APP_ZONE_ID);
-        ZonedDateTime toZonedDateTime = to.atStartOfDay(DateTimeFormats.APP_ZONE_ID);
+        ZonedDateTime fromZonedDateTime = null;
+        ZonedDateTime toZonedDateTime = null;
+        if (from != null) fromZonedDateTime = from.atStartOfDay(DateTimeFormats.APP_ZONE_ID);
+        if (to != null) toZonedDateTime = to.atStartOfDay(DateTimeFormats.APP_ZONE_ID);
         return create(fromZonedDateTime, toZonedDateTime);
     }
 

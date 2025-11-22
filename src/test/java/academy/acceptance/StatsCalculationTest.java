@@ -84,8 +84,8 @@ public class StatsCalculationTest {
             new ResponseSizeStats(1417.75, 2326L, 2326L),
             List.of(new ResourceStats("/login", 3L),
                 new ResourceStats("/index.html", 1L)),
-            List.of(new ResponseCodeStats(200, 2L), new ResponseCodeStats(302, 1L),
-                new ResponseCodeStats(404, 1L)),
+            List.of(new ResponseCodeStats(200, 2L), new ResponseCodeStats(404, 1L),
+                new ResponseCodeStats(302, 1L)),
             List.of(new DateStats("2000-10-10", "Tuesday", 1, 25),
                 new DateStats("2000-10-11", "Wednesday", 3, 75)),
             List.of("HTTP/1.1", "HTTP/2.1", "HTTP/3.1")
