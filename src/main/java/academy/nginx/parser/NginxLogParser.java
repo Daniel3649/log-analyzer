@@ -22,47 +22,28 @@ public final class NginxLogParser {
     private static final Logger LOGGER = LogManager.getLogger(NginxLogParser.class);
 
     public static Stream<NginxLog> parse(Stream<String> lines, Predicate<ZonedDateTime> filter) {
-        return lines.map(line -> parseLine(line, filter)).flatMap(Optional::stream);
+        return lines.flatMap(line -> parseLine(line, filter).stream());
     }
 
     private static Optional<NginxLog> parseLine(String line, Predicate<ZonedDateTime> filter) {
-        Optional<Matcher> optionalMatcher = matchLine(line);
-        if (optionalMatcher.isEmpty()) {
-            return Optional.empty();
-        }
-        Matcher matcher = optionalMatcher.get();
+        return matchLine(line).flatMap(matcher -> parseAndFilterTime(matcher, filter, line)
+                .flatMap(dateTime -> parseRequest(matcher, line).flatMap(request -> parseStatus(matcher, line)
+                        .flatMap(status -> parseBodyBytesSent(matcher, line).map(bodyBytesSent -> {
+                            String remoteAddr = matcher.group("remoteAddr");
+                            String remoteUser = matcher.group("remoteUser");
+                            String httpReferer = matcher.group("httpReferer");
+                            String userAgent = matcher.group("userAgent");
 
-        Optional<ZonedDateTime> optionalDateTime = parseAndFilterTime(matcher, filter, line);
-        if (optionalDateTime.isEmpty()) {
-            return Optional.empty();
-        }
-        ZonedDateTime dateTime = optionalDateTime.get();
-
-        Optional<HttpRequest> optionalRequest = parseRequest(matcher, line);
-        if (optionalRequest.isEmpty()) {
-            return Optional.empty();
-        }
-        HttpRequest request = optionalRequest.get();
-
-        Optional<Integer> optionalStatus = parseStatus(matcher, line);
-        if (optionalStatus.isEmpty()) {
-            return Optional.empty();
-        }
-        Integer status = optionalStatus.get();
-
-        Optional<Long> optionalBodyBytesSent = parseBodyBytesSent(matcher, line);
-        if (optionalBodyBytesSent.isEmpty()) {
-            return Optional.empty();
-        }
-        Long bodyBytesSent = optionalBodyBytesSent.get();
-
-        String remoteAddr = matcher.group("remoteAddr");
-        String remoteUser = matcher.group("remoteUser");
-        String httpReferer = matcher.group("httpReferer");
-        String userAgent = matcher.group("userAgent");
-
-        return Optional.of(
-                new NginxLog(remoteAddr, remoteUser, dateTime, request, status, bodyBytesSent, httpReferer, userAgent));
+                            return new NginxLog(
+                                    remoteAddr,
+                                    remoteUser,
+                                    dateTime,
+                                    request,
+                                    status,
+                                    bodyBytesSent,
+                                    httpReferer,
+                                    userAgent);
+                        })))));
     }
 
     private static Optional<Matcher> matchLine(String log) {
@@ -78,10 +59,10 @@ public final class NginxLogParser {
             Matcher matcher, Predicate<ZonedDateTime> filter, String log) {
         String dateTimeRaw = matcher.group("dateTime");
 
-        return parseDateTime(matcher, log, dateTimeRaw).filter(dateTime -> inDateTimeRange(filter, log, dateTime));
+        return parseDateTime(log, dateTimeRaw).filter(dateTime -> inDateTimeRange(filter, log, dateTime));
     }
 
-    private static Optional<ZonedDateTime> parseDateTime(Matcher matcher, String log, String dateTimeRaw) {
+    private static Optional<ZonedDateTime> parseDateTime(String log, String dateTimeRaw) {
         try {
             ZonedDateTime dateTime = ZonedDateTime.parse(dateTimeRaw, DateTimeFormats.NGINX_LOG_DATETIME_FORMATTER);
             return Optional.of(dateTime);
