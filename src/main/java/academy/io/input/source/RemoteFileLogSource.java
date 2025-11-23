@@ -56,9 +56,8 @@ public final class RemoteFileLogSource implements LogSource {
     }
 
     @SuppressFBWarnings(
-        value = "OS_OPEN_STREAM",
-        justification = "InputStream закрывается через onClose() у возвращаемого Stream"
-    )
+            value = "OS_OPEN_STREAM",
+            justification = "InputStream закрывается через onClose() у возвращаемого Stream")
     private Stream<String> convertResponseBodyToStringStream(HttpResponse<InputStream> response) {
         InputStream body = response.body();
         BufferedReader reader = new BufferedReader(new InputStreamReader(body, StandardCharsets.UTF_8));
