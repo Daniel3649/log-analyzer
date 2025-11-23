@@ -21,7 +21,12 @@ public final class LocalFileLogSource implements LogSource {
 
     @Override
     public String getPath() {
-        return path.getFileName().toString();
+        if (path == null) {
+            throw new IllegalStateException("path must not be null");
+        }
+
+        Path fileName = path.getFileName();
+        return fileName != null ? fileName.toString() : path.toString();
     }
 
     @Override

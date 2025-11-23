@@ -1,5 +1,6 @@
 package academy.cli.validators;
 
+import academy.common.exceptions.FileTypeException;
 import academy.io.input.path.FileClassifier;
 import academy.io.input.path.FilePathValidator;
 import academy.io.input.path.RemoteFilePathValidator;
@@ -19,6 +20,8 @@ public final class InputFilePathsValidator implements CommandLine.ITypeConverter
         switch (pathType) {
             case REMOTE_FILE -> RemoteFilePathValidator.validateResourceAsReadable(value);
             case LOCAL_FILE -> FilePathValidator.validateFileForRead(value);
+            case LOCAL_GLOB -> {}
+            default -> throw new FileTypeException("File type not supported: " + pathType);
         }
 
         logger.info("Validating of path argument: {} is passed", value);

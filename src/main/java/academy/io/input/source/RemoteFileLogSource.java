@@ -3,6 +3,7 @@ package academy.io.input.source;
 import academy.common.exceptions.RemoteFileException;
 import academy.http.HttpCaller;
 import academy.io.input.path.RemoteFilePathValidator;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -19,8 +20,8 @@ public final class RemoteFileLogSource implements LogSource {
     private final HttpCaller<InputStream> caller;
 
     public RemoteFileLogSource(URI uri, HttpCaller<InputStream> caller) {
-        this.uri = uri;
-        this.caller = caller;
+        this.uri = Objects.requireNonNull(uri);
+        this.caller = Objects.requireNonNull(caller);
     }
 
     public RemoteFileLogSource(String uri, HttpCaller<InputStream> caller) {
@@ -29,6 +30,9 @@ public final class RemoteFileLogSource implements LogSource {
 
     @Override
     public String getPath() {
+        if (uri == null) {
+            throw new IllegalStateException("uri must not be null");
+        }
         return uri.getPath();
     }
 
@@ -51,6 +55,10 @@ public final class RemoteFileLogSource implements LogSource {
         }
     }
 
+    @SuppressFBWarnings(
+        value = "OS_OPEN_STREAM",
+        justification = "InputStream закрывается через onClose() у возвращаемого Stream"
+    )
     private Stream<String> convertResponseBodyToStringStream(HttpResponse<InputStream> response) {
         InputStream body = response.body();
         BufferedReader reader = new BufferedReader(new InputStreamReader(body, StandardCharsets.UTF_8));
