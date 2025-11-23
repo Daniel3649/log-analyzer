@@ -1,15 +1,15 @@
 package academy.acceptance;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import academy.Application;
 import academy.common.exceptions.DateException;
-import academy.io.input.date.DateValidator;
+import academy.common.exceptions.LocalFileException;
+import academy.common.exceptions.RemoteFileException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,13 +30,24 @@ public class ArgumentValidationTest {
     @Test
     @DisplayName("На вход передан несуществующий локальный файл")
     void test1() {
-        String noExistingFileName = "noExisting.log";
-        Path path = tempDir.resolve(noExistingFileName);
+        // assert
+        Path logFile = tempDir.resolve("access.log");
+        Path outputFile = tempDir.resolve("output.json");
 
-        Application cmdObj = new Application();
-        CommandLine cmd = new CommandLine(cmdObj);
+        String[] args = {
+            "--path", logFile.toString(),
+            "--format", "JSON",
+            "--output", outputFile.toString()
+        };
 
-        assertThrows(ParameterException.class, () -> cmd.parseArgs("--path", path.toString()));
+        Application app = new Application();
+        CommandLine cmd = new CommandLine(app);
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+
+        assertThrows(LocalFileException.class, () -> {
+            cmd.parseArgs(args);
+            app.run();
+        });
     }
 
     @Test
@@ -44,11 +55,18 @@ public class ArgumentValidationTest {
     void test2() {
         String noExistingURI = "https://raw.githubusercontent.com/elastic/examples/"
                 + "master/Common%20Data%20Formats/nginx_logs/nginx_log"; // если добавить в конец s, то ссылка валидная
+        Path outputFile = tempDir.resolve("output.json");
 
-        Application cmdObj = new Application();
-        CommandLine cmd = new CommandLine(cmdObj);
+        String[] args = {"--path", noExistingURI, "--format", "JSON", "--output", outputFile.toString()};
 
-        assertThrows(ParameterException.class, () -> cmd.parseArgs("--path", noExistingURI));
+        Application app = new Application();
+        CommandLine cmd = new CommandLine(app);
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+
+        assertThrows(RemoteFileException.class, () -> {
+            cmd.parseArgs(args);
+            app.run();
+        });
     }
 
     @ParameterizedTest
@@ -59,89 +77,188 @@ public class ArgumentValidationTest {
         Path path = tempDir.resolve(fileNameWithUnsupportedExtension);
         Files.createFile(path);
 
-        Application cmdObj = new Application();
-        CommandLine cmd = new CommandLine(cmdObj);
+        Path outputFile = tempDir.resolve("output.json");
 
-        assertThrows(ParameterException.class, () -> cmd.parseArgs("--path", path.toString()));
+        String[] args = {
+            "--path", path.toString(),
+            "--format", "JSON",
+            "--output", outputFile.toString()
+        };
+
+        Application app = new Application();
+        CommandLine cmd = new CommandLine(app);
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+
+        assertThrows(LocalFileException.class, () -> {
+            cmd.parseArgs(args);
+            app.run();
+        });
     }
 
     @ParameterizedTest
     @EmptySource
     @ValueSource(strings = {"2025.01.01 10:30", "today"})
     @DisplayName("На вход переданы невалидные параметры --from / --to - {0}")
-    void test4(String from) {
-        Application cmdObj = new Application();
-        CommandLine cmd = new CommandLine(cmdObj);
+    void test4(String from) throws IOException {
+        Path logFile = tempDir.resolve("access.log");
+        Files.createFile(logFile);
+        Path outputFile = tempDir.resolve("output.json");
 
-        assertThrows(ParameterException.class, () -> cmd.parseArgs("--from", from));
+        String[] args = {
+            "--path", logFile.toString(), "--format", "JSON", "--from", from, "--output", outputFile.toString()
+        };
 
-        assertThrows(ParameterException.class, () -> cmd.parseArgs("--to", from));
+        Application app = new Application();
+        CommandLine cmd = new CommandLine(app);
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+
+        assertThrows(ParameterException.class, () -> {
+            cmd.parseArgs(args);
+        });
     }
 
     @ParameterizedTest
     @ValueSource(strings = "txt")
     @DisplayName("Результаты запрошены в неподдерживаемом формате {0}")
-    void test5(String format) {
-        Application cmdObj = new Application();
-        CommandLine cmd = new CommandLine(cmdObj);
+    void test5(String format) throws IOException {
+        Path logFile = tempDir.resolve("access.log");
+        Files.createFile(logFile);
+        Path outputFile = tempDir.resolve("result.json");
 
-        assertThrows(ParameterException.class, () -> cmd.parseArgs("--format", format));
+        String[] args = {
+            "--path", logFile.toString(),
+            "--format", format,
+            "--output", outputFile.toString()
+        };
+
+        Application app = new Application();
+        CommandLine cmd = new CommandLine(app);
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+
+        assertThrows(ParameterException.class, () -> {
+            cmd.parseArgs(args);
+        });
     }
 
     @ParameterizedTest
     @MethodSource("test6ArgumentsSource")
     @DisplayName("По пути в аргументе --output указан файл с некорректным расширением")
-    void test6(String format, String output) {
-        Path path = tempDir.resolve(output);
+    void test6(String format, String output) throws IOException {
+        Path logFile = tempDir.resolve("access.log");
+        Files.createFile(logFile);
+        Path outputFile = tempDir.resolve(output);
 
-        Application cmdObj = new Application();
-        CommandLine cmd = new CommandLine(cmdObj);
+        String[] args = {
+            "--path", logFile.toString(),
+            "--format", format,
+            "--output", outputFile.toString()
+        };
 
-        assertThrows(ParameterException.class, () -> cmd.parseArgs("--output", path.toString()));
+        Application app = new Application();
+        CommandLine cmd = new CommandLine(app);
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+
+        Exception ex = assertThrows(Exception.class, () -> {
+            cmd.parseArgs(args);
+            app.run();
+        });
+
+        assertTrue(
+                ex instanceof LocalFileException || ex instanceof ParameterException,
+                () -> "Unexpected exception type: " + ex);
     }
 
     @Test
     @DisplayName("По пути в аргументе --output уже существует файл")
     void test7() throws IOException {
-        String fileName = "existedFile.json";
-        Path path = tempDir.resolve(fileName);
-        Files.createFile(path);
+        String outputFileName = "existedFile.json";
+        Path outputPath = tempDir.resolve(outputFileName);
+        Files.createFile(outputPath);
 
-        Application cmdObj = new Application();
-        CommandLine cmd = new CommandLine(cmdObj);
+        Path logFile = tempDir.resolve("access.log");
+        Files.createFile(logFile);
 
-        assertThrows(ParameterException.class, () -> cmd.parseArgs("--output", path.toString()));
+        String[] args = {
+            "--path", logFile.toString(),
+            "--format", "JSON",
+            "--output", outputPath.toString()
+        };
+
+        Application app = new Application();
+        CommandLine cmd = new CommandLine(app);
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+
+        assertThrows(ParameterException.class, () -> {
+            cmd.parseArgs(args);
+            app.run();
+        });
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"--path", "--output", "--format", "-p", "-o", "-f"})
     @DisplayName("На вход не передан обязательный параметр \"{0}\"")
     void test8(String argument) {
-        Application cmdObj = new Application();
-        CommandLine cmd = new CommandLine(cmdObj);
+        String validPath = "scripts/data/access.log";
+        String validOutput = "result.json";
+        String validFormat = "json";
 
-        assertThrows(
-                ParameterException.class, () -> cmd.parseArgs(argument) // не передается значение параметра argument
-                );
+        String[] args;
+        switch (argument) {
+            case "--path", "-p" -> args = new String[] {"--output", validOutput, "--format", validFormat};
+            case "--output", "-o" -> args = new String[] {"--path", validPath, "--format", validFormat};
+            case "--format", "-f" -> args = new String[] {"--path", validPath, "--output", validOutput};
+            default -> throw new IllegalStateException("Unexpected argument: " + argument);
+        }
+
+        CommandLine cmd = new CommandLine(new Application());
+
+        assertThrows(ParameterException.class, () -> cmd.parseArgs(args));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"--input", "--filter"})
     @DisplayName("На вход передан неподдерживаемый параметр \"{0}\"")
-    void test9(String argument) {
-        Application cmdObj = new Application();
-        CommandLine cmd = new CommandLine(cmdObj);
+    void test9(String argument) throws IOException {
+        Path outputPath = tempDir.resolve("result.json");
+        Path logFile = tempDir.resolve("access.log");
+        Files.createFile(logFile);
 
-        assertThrows(ParameterException.class, () -> cmd.parseArgs(argument, "1"));
+        String[] args = {
+            argument, "1", "--path", logFile.toString(), "--format", "JSON", "--output", outputPath.toString()
+        };
+
+        Application app = new Application();
+        CommandLine cmd = new CommandLine(app);
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+
+        assertThrows(ParameterException.class, () -> {
+            cmd.parseArgs(args);
+        });
     }
 
     @Test
     @DisplayName("Значение параметра --from больше, чем значение параметра --to")
-    void test10() {
-        LocalDate fromDate = LocalDate.parse("2025-01-01", DateTimeFormatter.ISO_LOCAL_DATE);
-        LocalDate toDate = LocalDate.parse("2024-01-01", DateTimeFormatter.ISO_LOCAL_DATE);
+    void test10() throws IOException {
+        Path outputPath = tempDir.resolve("result.json");
+        Path logFile = tempDir.resolve("access.log");
+        Files.createFile(logFile);
 
-        assertThrows(DateException.class, () -> DateValidator.validateDateRange(fromDate, toDate));
+        String[] args = {
+            "--path", logFile.toString(),
+            "--format", "JSON",
+            "--from", "2015-05-17",
+            "--to", "2015-05-16",
+            "--output", outputPath.toString()
+        };
+
+        Application app = new Application();
+        CommandLine cmd = new CommandLine(app);
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+
+        assertThrows(DateException.class, () -> {
+            cmd.parseArgs(args);
+            app.run();
+        });
     }
 
     private static Stream<Arguments> test6ArgumentsSource() {

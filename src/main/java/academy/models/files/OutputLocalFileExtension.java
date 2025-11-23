@@ -7,18 +7,24 @@ import java.util.stream.Collectors;
 public enum OutputLocalFileExtension {
     JSON("json"),
     MARKDOWN("md"),
-    ADOC("adoc");
+    ADOC("ad");
 
-    final String extension;
-    private static final OutputLocalFileExtension[] VALUES = values();
+    private final String extension;
     private static final Set<String> VALUES_STRING =
-            Arrays.stream(VALUES).map(ext -> ext.extension).collect(Collectors.toSet());
+            Arrays.stream(values()).map(e -> e.extension.toLowerCase()).collect(Collectors.toUnmodifiableSet());
 
     OutputLocalFileExtension(String extension) {
         this.extension = extension;
     }
 
+    public boolean matches(String extension) {
+        return extension.equalsIgnoreCase(this.extension);
+    }
+
     public static boolean contains(String ext) {
+        if (ext == null) {
+            return false;
+        }
         return VALUES_STRING.contains(ext.toLowerCase());
     }
 

@@ -14,30 +14,32 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public final class NginxLogsParser {
-    private static final NginxLogParser LOG_PARSER = new NginxLogParser();
-    private static final Logger logger = LogManager.getLogger(NginxLogsParser.class);
+    private static final Logger LOGGER = LogManager.getLogger(NginxLogsParser.class);
 
     public Stream<NginxLog> parse(List<LogSource> logSources, LocalDate from, LocalDate to) {
-        Predicate<ZonedDateTime> filter = DateRangeFilter.createWithUTCZoneId(from, to);
+        Predicate<ZonedDateTime> filter = DateRangeFilter.createWithAppZoneId(from, to);
+        return logSources.stream().flatMap(source -> parseSource(source, filter, from, to));
+    }
 
-        return logSources.stream().flatMap(logSource -> {
-            try {
-                logger.info(
-                        "Trying to parse logs in {} {}",
-                        logSource.getPath(),
-                        MessageLogFormatter.getDateInterval(from, to));
+    private Stream<NginxLog> parseSource(
+            LogSource logSource, Predicate<ZonedDateTime> filter, LocalDate from, LocalDate to) {
+        try {
+            LOGGER.info(
+                    "Trying to parse logs in {} {}",
+                    logSource.getPath(),
+                    MessageLogFormatter.getDateInterval(from, to));
 
-                Stream<String> logRaws = logSource.lines();
-                Stream<NginxLog> parsed = LOG_PARSER.parse(logRaws, filter);
+            Stream<String> logRaws = logSource.lines();
+            Stream<NginxLog> parsed = NginxLogParser.parse(logRaws, filter);
 
-                logger.info(
-                        "Parsing of logs in {} {} is passed",
-                        logSource.getPath(),
-                        MessageLogFormatter.getDateInterval(from, to));
-                return parsed.onClose(logRaws::close);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        });
+            LOGGER.info(
+                    "Parsing of logs in {} {} is passed",
+                    logSource.getPath(),
+                    MessageLogFormatter.getDateInterval(from, to));
+
+            return parsed.onClose(logRaws::close);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }

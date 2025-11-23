@@ -6,6 +6,8 @@ import academy.models.statistics.DateStats;
 import academy.models.statistics.RemoteResourceStats;
 import academy.models.statistics.ResponseCodeStats;
 import academy.models.statistics.ResponseSizeStats;
+import java.util.List;
+import java.util.Set;
 
 public class AdocStatsFormatter extends AbstractStatsFormatter {
 
@@ -20,7 +22,7 @@ public class AdocStatsFormatter extends AbstractStatsFormatter {
     protected void appendFilesSection(StringBuilder sb, OutputContext context) {
         sb.append("== Files").append(NEW_PARAGRAPH);
         for (LogSource source : context.files()) {
-            sb.append("* `").append(source.getPath()).append("`").append(NEW_LINE);
+            sb.append("* `").append(source.getDisplayName()).append("`").append(NEW_LINE);
         }
         sb.append(NEW_LINE);
     }
@@ -48,7 +50,7 @@ public class AdocStatsFormatter extends AbstractStatsFormatter {
 
     @Override
     protected void appendResourcesSection(StringBuilder sb, OutputContext context) {
-        var resources = context.totalNginxStats().resources();
+        List<RemoteResourceStats> resources = context.totalNginxStats().resources();
         if (resources.isEmpty()) {
             return;
         }
@@ -69,7 +71,7 @@ public class AdocStatsFormatter extends AbstractStatsFormatter {
 
     @Override
     protected void appendResponseCodesSection(StringBuilder sb, OutputContext context) {
-        var codes = context.totalNginxStats().responseCodes();
+        List<ResponseCodeStats> codes = context.totalNginxStats().responseCodes();
         if (codes.isEmpty()) {
             return;
         }
@@ -90,7 +92,7 @@ public class AdocStatsFormatter extends AbstractStatsFormatter {
 
     @Override
     protected void appendRequestsPerDateSection(StringBuilder sb, OutputContext context) {
-        var perDate = context.totalNginxStats().requestsPerDate();
+        List<DateStats> perDate = context.totalNginxStats().requestsPerDate();
         if (perDate.isEmpty()) {
             return;
         }
@@ -115,7 +117,7 @@ public class AdocStatsFormatter extends AbstractStatsFormatter {
 
     @Override
     protected void appendUniqueProtocolsSection(StringBuilder sb, OutputContext context) {
-        var protocols = context.totalNginxStats().uniqueProtocols();
+        Set<String> protocols = context.totalNginxStats().uniqueProtocols();
         if (protocols.isEmpty()) {
             return;
         }

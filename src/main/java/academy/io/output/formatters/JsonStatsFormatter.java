@@ -6,13 +6,14 @@ import academy.models.reports.JsonReport;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
 
 public final class JsonStatsFormatter implements StatsFormatter {
     private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
 
     @Override
-    public String format(OutputContext context) throws IOException {
+    public String format(OutputContext context) {
         List<String> filesInString = getFilesInString(context);
 
         JsonReport report = new JsonReport(
@@ -24,10 +25,14 @@ public final class JsonStatsFormatter implements StatsFormatter {
                 context.totalNginxStats().requestsPerDate(),
                 context.totalNginxStats().uniqueProtocols());
 
-        return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(report);
+        try {
+            return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(report);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private List<String> getFilesInString(OutputContext context) {
-        return context.files().stream().map(LogSource::getPath).sorted().toList();
+        return context.files().stream().map(LogSource::getDisplayName).sorted().toList();
     }
 }

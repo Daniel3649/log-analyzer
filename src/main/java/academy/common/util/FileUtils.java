@@ -1,19 +1,16 @@
 package academy.common.util;
 
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Optional;
 
 public final class FileUtils {
     private static final int INDEX_NOT_FOUND = -1;
-    private static final int FIRST_CHAR_INDEX = 0;
-    private static final int SECOND_CHAR_INDEX = 1;
 
     private FileUtils() {}
 
     public static Optional<String> getFileExtension(Path path) {
-        if (path == null) {
-            return Optional.empty();
-        }
+        Objects.requireNonNull(path, "path must not be null");
 
         Path fileNamePath = path.getFileName();
         if (fileNamePath == null) {
@@ -35,15 +32,12 @@ public final class FileUtils {
     }
 
     private static boolean hasNoExtension(String fileName, int lastDotIndex) {
-        if (lastDotIndex == INDEX_NOT_FOUND) {
-            return true;
-        }
-        return isSingleLeadingDot(fileName, lastDotIndex);
+        return lastDotIndex == INDEX_NOT_FOUND || isSingleLeadingDot(fileName, lastDotIndex);
     }
 
     private static boolean isSingleLeadingDot(String fileName, int lastDotIndex) {
-        boolean dotIsFirstChar = lastDotIndex == FIRST_CHAR_INDEX;
-        boolean noMoreDotsAfterFirst = fileName.indexOf('.', SECOND_CHAR_INDEX) == INDEX_NOT_FOUND;
+        boolean dotIsFirstChar = lastDotIndex == 0;
+        boolean noMoreDotsAfterFirst = fileName.indexOf('.', 1) == INDEX_NOT_FOUND;
         return dotIsFirstChar && noMoreDotsAfterFirst;
     }
 }

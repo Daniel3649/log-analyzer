@@ -2,12 +2,13 @@ package academy;
 
 import academy.cli.converters.Iso8601DateConverter;
 import academy.cli.converters.OutputFilePathConverter;
-import academy.cli.validators.InputFilePathsValidator;
 import academy.common.exceptions.DateException;
 import academy.common.exceptions.FileTypeException;
 import academy.common.exceptions.LocalFileException;
 import academy.common.exceptions.RemoteFileException;
 import academy.io.input.date.DateValidator;
+import academy.io.input.path.InputFilePathsValidator;
+import academy.io.input.path.LocalFilePathValidator;
 import academy.io.input.source.LogSource;
 import academy.io.input.source.LogSourceParser;
 import academy.io.output.service.WriterService;
@@ -20,31 +21,33 @@ import academy.statistics.StatsCalculator;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.concurrent.Callable;
 import java.util.stream.Stream;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-@Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
-public class Application implements Callable<Void> {
+@Command(
+        name = "nginx-log-analyzer",
+        version = "nginx-log-analyzer 1.0",
+        mixinStandardHelpOptions = true,
+        description = "Analyze NGINX access logs and output aggregated statistics")
+public class Application implements Runnable {
     @Option(
             names = {"--path", "-p"},
             description = "File paths for read logs",
             arity = "1..*",
-            converter = InputFilePathsValidator.class,
             required = true)
-    public List<String> paths;
+    private List<String> paths;
 
     @Option(
             names = "--from",
-            description = "Start date/time (inclusive) in ISO-8601 format, for example: 2025-11-19",
+            description = "Start date (inclusive) in ISO-8601 format, for example: 2025-11-19",
             converter = Iso8601DateConverter.class)
     private LocalDate from;
 
     @Option(
             names = "--to",
-            description = "Ending date/time (inclusive) in ISO-8601 format, for example: 2025-11-20",
+            description = "Ending date (inclusive) in ISO-8601 format, for example: 2025-11-20",
             converter = Iso8601DateConverter.class)
     private LocalDate to;
 
@@ -57,7 +60,7 @@ public class Application implements Callable<Void> {
     @Option(
             names = {"--output", "-o"},
             required = true,
-            description = "output file for statistics",
+            description = "Output file for statistics",
             converter = OutputFilePathConverter.class)
     private Path outputFile;
 
@@ -100,22 +103,24 @@ public class Application implements Callable<Void> {
     }
 
     @Override
-    public Void call() throws Exception {
+    public void run() {
+        InputFilePathsValidator.validatePaths(paths);
         DateValidator.validateDateRange(from, to);
+        LocalFilePathValidator.validateOutputFileExtension(outputFile, outputFormat);
 
         LogSourceParser logSourceParser = new LogSourceParser();
         List<LogSource> logSources = logSourceParser.parse(paths);
 
         NginxLogsParser nginxLogsParser = new NginxLogsParser();
-        Stream<NginxLog> logs = nginxLogsParser.parse(logSources, from, to);
-
         StatsCalculator nginxStatsCalculator = new StatsCalculator();
-        TotalStats totalNginxStats = nginxStatsCalculator.calculate(logs);
+        TotalStats totalNginxStats;
+
+        try (Stream<NginxLog> logs = nginxLogsParser.parse(logSources, from, to)) {
+            totalNginxStats = nginxStatsCalculator.calculate(logs);
+        }
 
         WriterService writerService = new WriterService();
         OutputContext outputContext = new OutputContext(logSources, totalNginxStats, from, to);
         writerService.write(outputFormat, outputContext, outputFile);
-
-        return null;
     }
 }

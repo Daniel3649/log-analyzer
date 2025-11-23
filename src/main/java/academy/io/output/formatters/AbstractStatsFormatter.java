@@ -2,7 +2,6 @@ package academy.io.output.formatters;
 
 import academy.config.DateTimeFormats;
 import academy.models.context.OutputContext;
-import java.io.IOException;
 import java.time.LocalDate;
 
 public abstract class AbstractStatsFormatter implements StatsFormatter {
@@ -10,10 +9,8 @@ public abstract class AbstractStatsFormatter implements StatsFormatter {
     protected static final String NEW_PARAGRAPH = System.lineSeparator() + System.lineSeparator();
     protected static final String NEW_LINE = System.lineSeparator();
 
-    protected AbstractStatsFormatter() {}
-
     @Override
-    public String format(OutputContext context) throws IOException {
+    public String format(OutputContext context) {
         StringBuilder sb = new StringBuilder();
 
         appendHeader(sb, context);
@@ -44,7 +41,7 @@ public abstract class AbstractStatsFormatter implements StatsFormatter {
 
     protected abstract void appendUniqueProtocolsSection(StringBuilder sb, OutputContext context);
 
-    public static String buildPeriodLine(LocalDate from, LocalDate to) {
+    protected static String buildPeriodLine(LocalDate from, LocalDate to) {
         if (from == null && to == null) {
             return "_Period: not specified (all records used)_";
         }
@@ -57,11 +54,11 @@ public abstract class AbstractStatsFormatter implements StatsFormatter {
         return "_Period: until %s_".formatted(formatDate(to));
     }
 
-    public static String formatDouble(double value) {
+    protected static String formatDouble(double value) {
         return String.format("%.2f", value);
     }
 
-    public static String formatDate(LocalDate date) {
+    protected static String formatDate(LocalDate date) {
         return DateTimeFormats.ISO_LOCAL_DATE_FORMATTER.format(date);
     }
 }

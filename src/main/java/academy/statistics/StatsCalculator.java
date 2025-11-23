@@ -22,13 +22,15 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public final class StatsCalculator {
-    private static final double PERCENTAGE_MULTIPLIER = 100.0;
+    private static final double HUNDRED = 100.0;
+    private static final double TWO_DECIMAL_SCALE = 100.0;
     private static final int TOP_RESOURCES_LIMIT = 10;
     private static final long SINGLE_OCCURRENCE = 1L;
     private static final long NO_REQUESTS = 0L;
     private static final double ZERO_AVERAGE_BODY_SIZE = 0.0;
     private static final long ZERO_BODY_SIZE = 0L;
     private static final long INITIAL_MAX_BODY_BYTES = Long.MIN_VALUE;
+    private static final double PERCENTILE_95 = 0.95;
 
     private static final Logger logger = LogManager.getLogger(StatsCalculator.class);
 
@@ -67,7 +69,7 @@ public final class StatsCalculator {
 
     private ResponseSizeStats createResponseSizeStats(IntermediateNginxStats stats) {
         double averageBodyBytes = calculateAverage(stats);
-        double percentile95 = calculatePercentile95(stats);
+        double percentile95 = roundTo2Decimals(calculatePercentile95(stats));
         return new ResponseSizeStats(averageBodyBytes, stats.maxBodyBytes, percentile95);
     }
 
@@ -77,29 +79,32 @@ public final class StatsCalculator {
     }
 
     private double roundTo2Decimals(double value) {
-        return Math.round(value * PERCENTAGE_MULTIPLIER) / PERCENTAGE_MULTIPLIER;
+        return Math.round(value * HUNDRED) / TWO_DECIMAL_SCALE;
     }
 
     private double calculatePercentile95(IntermediateNginxStats stats) {
-        List<Long> sorted = stats.allBodyBytes.stream().sorted().toList();
+        List<Long> sortedBodySizes = stats.allBodyBytes.stream().sorted().toList();
 
-        int n = sorted.size();
-        double p = 0.95;
-
-        double h = (n - 1) * p + 1;
-        int j = (int) Math.floor(h);
-        double g = h - j;
-
-        if (j <= 1) {
-            return sorted.getFirst();
-        }
-        if (j >= n) {
-            return sorted.get(n - 1);
+        int count = sortedBodySizes.size();
+        if (count == 0) {
+            return 0.0;
         }
 
-        double lower = sorted.get(j - 1);
-        double upper = sorted.get(j);
-        return lower + g * (upper - lower);
+        double rank = (count - 1) * PERCENTILE_95 + 1;
+        int baseIndex = (int) Math.floor(rank);
+        double fraction = rank - baseIndex;
+
+        if (baseIndex <= 1) {
+            return sortedBodySizes.getFirst();
+        }
+        if (baseIndex >= count) {
+            return sortedBodySizes.get(count - 1);
+        }
+
+        double lower = sortedBodySizes.get(baseIndex - 1);
+        double upper = sortedBodySizes.get(baseIndex);
+
+        return lower + fraction * (upper - lower);
     }
 
     private List<RemoteResourceStats> get10MostPopularUriStats(IntermediateNginxStats stats) {
@@ -124,7 +129,7 @@ public final class StatsCalculator {
                     String date = e.getKey().format(DateTimeFormatter.ISO_LOCAL_DATE);
                     String dayOfWeek = e.getKey().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
 
-                    double percentWithoutRound = PERCENTAGE_MULTIPLIER * e.getValue() / (double) stats.totalRequests;
+                    double percentWithoutRound = HUNDRED * e.getValue() / (double) stats.totalRequests;
                     double percent = roundTo2Decimals(percentWithoutRound);
                     return new DateStats(date, dayOfWeek, e.getValue(), percent);
                 })

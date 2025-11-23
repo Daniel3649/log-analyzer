@@ -5,6 +5,7 @@ import academy.io.input.date.DateValidator;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
+import java.util.Objects;
 import java.util.function.Predicate;
 
 public final class DateRangeFilter implements Predicate<ZonedDateTime> {
@@ -18,33 +19,22 @@ public final class DateRangeFilter implements Predicate<ZonedDateTime> {
         this.toExclusive = toExclusive;
     }
 
-    public static DateRangeFilter createWithUTCZoneId(LocalDate from, LocalDate to) {
-        ZonedDateTime fromZonedDateTime = null;
-        ZonedDateTime toZonedDateTime = null;
-        if (from != null) fromZonedDateTime = from.atStartOfDay(DateTimeFormats.APP_ZONE_ID);
-        if (to != null) toZonedDateTime = to.atStartOfDay(DateTimeFormats.APP_ZONE_ID);
-        return create(fromZonedDateTime, toZonedDateTime);
+    public static DateRangeFilter createWithAppZoneId(LocalDate from, LocalDate to) {
+        ZonedDateTime fromZdt = (from == null) ? null : from.atStartOfDay(DateTimeFormats.APP_ZONE_ID);
+        ZonedDateTime toZdt = (to == null) ? null : to.atStartOfDay(DateTimeFormats.APP_ZONE_ID);
+        return create(fromZdt, toZdt);
     }
 
     private static DateRangeFilter create(ZonedDateTime fromInclusive, ZonedDateTime toInclusive) {
-        Instant fromInclusiveInstant = null;
-        Instant toExclusiveInstant = null;
-
-        if (fromInclusive != null) {
-            fromInclusiveInstant = fromInclusive.toInstant();
-        }
-
-        // по условию from и to являются границами временного интервала [from, to].
-        // Для дальнейшего удобства к to прибавляется 1 день и рассматривается полуинтервал [from, toInclusive + 1)
-        if (toInclusive != null) {
-            toExclusiveInstant = toInclusive.plusDays(ONE_DAY).toInstant();
-        }
-
-        return new DateRangeFilter(fromInclusiveInstant, toExclusiveInstant);
+        Instant fromInstant = (fromInclusive == null) ? null : fromInclusive.toInstant();
+        Instant toInstant =
+                (toInclusive == null) ? null : toInclusive.plusDays(ONE_DAY).toInstant();
+        return new DateRangeFilter(fromInstant, toInstant);
     }
 
     @Override
     public boolean test(ZonedDateTime value) {
+        Objects.requireNonNull(value, "value must not be null");
         Instant instant = value.toInstant();
         return isWithinRange(instant);
     }

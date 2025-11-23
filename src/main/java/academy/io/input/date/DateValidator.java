@@ -8,18 +8,19 @@ public final class DateValidator {
     private DateValidator() {}
 
     public static void validateDateRange(LocalDate from, LocalDate to) {
-        if (from == null || to == null) return;
-
-        if (!from.isBefore(to)) {
-            throw new DateException("\"From\" date and time: " + from + " must be before \"to\" date and time: " + to);
-        }
+        validateRange(from, to);
     }
 
     public static void validateDateRange(Instant from, Instant to) {
-        if (from == null || to == null) return;
+        validateRange(from, to);
+    }
 
-        if (!from.isBefore(to)) {
-            throw new DateException("\"From\" date and time: " + from + " must be before \"to\" date and time: " + to);
+    private static <T extends Comparable<T>> void validateRange(T from, T to) {
+        if (from == null || to == null) {
+            return;
+        }
+        if (from.compareTo(to) >= 0) {
+            throw new DateException("\"From\" value: " + from + " must be before \"to\" value: " + to);
         }
     }
 }

@@ -3,28 +3,34 @@ package academy.io.input.source;
 import academy.common.exceptions.LocalFileException;
 import academy.http.HttpCallersFactory;
 import academy.io.input.path.FileClassifier;
-import academy.io.input.path.FilePathValidator;
+import academy.io.input.path.LocalFilePathValidator;
 import academy.io.input.path.RemoteFilePathValidator;
 import academy.models.files.FileType;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.URI;
 import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public final class LogSourceParser {
-    private static final Logger log = LogManager.getLogger(LogSourceParser.class);
+    private static final Logger LOGGER = LogManager.getLogger(LogSourceParser.class);
     private static final int NOT_FOUND_INDEX = -1;
+    private static final int FIRST_SEGMENT_INDEX = 0;
 
-    public List<LogSource> parse(List<String> paths) throws IOException {
+    public List<LogSource> parse(List<String> paths) {
+        Objects.requireNonNull(paths, "paths must not be null");
         List<LogSource> logSources = new ArrayList<>();
+
         for (String path : paths) {
-            log.info("Trying to add log source by path: {}", path);
+            LOGGER.info("Trying to add log source by path: {}", path);
 
             FileType type = FileClassifier.detectType(path);
             switch (type) {
@@ -33,37 +39,44 @@ public final class LogSourceParser {
                 case LOCAL_FILE -> validateAndAddLocalFileResource(path, logSources);
             }
 
-            log.info("Trying to add log source by path: {} is passed", path);
+            LOGGER.info("Adding log source by path '{}' is completed", path);
         }
         return logSources;
     }
 
-    private void validateAndAddHttpResource(String path, List<LogSource> logSources) throws IOException {
-        RemoteFilePathValidator.validateResourceAsReadable(path);
-        LogSource logSource = new RemoteFileLogSource(path, HttpCallersFactory.getInputStream());
+    private void validateAndAddHttpResource(String path, List<LogSource> logSources) {
+        RemoteFilePathValidator.validateFileForRead(path);
+        LogSource logSource = new RemoteFileLogSource(URI.create(path), HttpCallersFactory.getInputStream());
         logSources.add(logSource);
     }
 
     private void validateAndAddLocalFileResource(String path, List<LogSource> logSources) {
-        FilePathValidator.validateFileForRead(path);
-        LogSource logSource = new LocalFileLogSource(path);
+        LocalFilePathValidator.validateFileForRead(path);
+        LogSource logSource = new LocalFileLogSource(Path.of(path));
         logSources.add(logSource);
     }
 
-    private void validateAndAddFileResources(String stringPathPattern, List<LogSource> logSources) throws IOException {
-        Path patternPath = Path.of(stringPathPattern);
+    private void validateAndAddFileResources(String patternPathInString, List<LogSource> logSources) {
+        Path patternPath = Path.of(patternPathInString);
 
         int firstPathSegmentWithGlob = getFirstPathSegmentWithGlob(patternPath);
         if (firstPathSegmentWithGlob == NOT_FOUND_INDEX) {
-            validateAndAddLocalFileResource(stringPathPattern, logSources);
+            validateAndAddLocalFileResource(patternPathInString, logSources);
             return;
         }
 
         Path prefixPathWithoutGlob = getPrefixPathWithoutGlob(patternPath, firstPathSegmentWithGlob);
-        FilePathValidator.validateDirectory(prefixPathWithoutGlob);
+        LocalFilePathValidator.validateDirectory(prefixPathWithoutGlob);
 
         Path suffixPathWithGlob = getSuffixPathWithGlob(patternPath, firstPathSegmentWithGlob);
-        addSuitableFilesResources(prefixPathWithoutGlob, suffixPathWithGlob, logSources);
+
+        int beforeLogSourceCount = logSources.size();
+        addMatchedFileResources(prefixPathWithoutGlob, suffixPathWithGlob, logSources);
+        int afterLogSourceCount = logSources.size();
+
+        if (afterLogSourceCount == beforeLogSourceCount) {
+            LOGGER.warn("No files matched pattern: {}", patternPathInString);
+        }
     }
 
     private int getFirstPathSegmentWithGlob(Path patternPath) {
@@ -79,11 +92,10 @@ public final class LogSourceParser {
 
     private Path getPrefixPathWithoutGlob(Path patternPath, int firstSegmentWithGlob) {
         Path root = patternPath.getRoot();
-        final int firstSegment = 0;
-        if (firstSegmentWithGlob == firstSegment) {
+        if (firstSegmentWithGlob == FIRST_SEGMENT_INDEX) {
             return (root != null) ? root : Path.of(".");
         } else {
-            Path prefix = patternPath.subpath(firstSegment, firstSegmentWithGlob);
+            Path prefix = patternPath.subpath(FIRST_SEGMENT_INDEX, firstSegmentWithGlob);
             return (root != null) ? root.resolve(prefix) : prefix;
         }
     }
@@ -93,8 +105,8 @@ public final class LogSourceParser {
         return patternPath.subpath(firstSegmentWithGlob, nameCount);
     }
 
-    private void addSuitableFilesResources(
-            Path prefixPathWithoutGlob, Path suffixPathWithGlob, List<LogSource> logSources) throws IOException {
+    private void addMatchedFileResources(
+            Path prefixPathWithoutGlob, Path suffixPathWithGlob, List<LogSource> logSources) {
         FileSystem fileSystem = prefixPathWithoutGlob.getFileSystem();
         PathMatcher matcher = fileSystem.getPathMatcher("glob:" + suffixPathWithGlob.toString());
 
@@ -103,14 +115,16 @@ public final class LogSourceParser {
                 Path relativePath = prefixPathWithoutGlob.relativize(path);
                 if (matcher.matches(relativePath)) {
                     try {
-                        FilePathValidator.validateFileForRead(path);
-                        LogSource logSource = new LocalFileLogSource(path.toString());
+                        LocalFilePathValidator.validateFileForRead(path);
+                        LogSource logSource = new LocalFileLogSource(path);
                         logSources.add(logSource);
                     } catch (LocalFileException e) {
-                        log.warn("Failed to add local file: {}. {}", path, e.getMessage());
+                        LOGGER.warn("Failed to add local file: {}. {}", path, e.getMessage());
                     }
                 }
             });
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 }

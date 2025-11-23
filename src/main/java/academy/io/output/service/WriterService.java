@@ -1,12 +1,12 @@
 package academy.io.output.service;
 
-import academy.io.input.path.FilePathValidator;
-import academy.io.output.formatters.AdocStatsFormatter;
-import academy.io.output.formatters.JsonStatsFormatter;
-import academy.io.output.formatters.MarkdownStatsFormatter;
+import academy.io.input.path.LocalFilePathValidator;
+import academy.io.output.formatters.FormatterFactory;
+import academy.io.output.formatters.StatsFormatter;
 import academy.models.context.OutputContext;
 import academy.models.files.OutputLocalFileExtension;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,19 +16,19 @@ import org.slf4j.LoggerFactory;
 public final class WriterService {
     private static final Logger logger = LoggerFactory.getLogger(WriterService.class);
 
-    public void write(OutputLocalFileExtension outputFormat, OutputContext context, Path outpurPath)
-            throws IOException {
-        FilePathValidator.validateFileForWrite(outpurPath);
+    public void write(OutputLocalFileExtension outputFormat, OutputContext context, Path outputPath) {
+        LocalFilePathValidator.validateFileForWrite(outputPath);
+        logger.info("Start writing stats to {}", outputPath);
 
-        logger.info("Start of writing stats in {}", outpurPath);
-        String stats =
-                switch (outputFormat) {
-                    case JSON -> new JsonStatsFormatter().format(context);
-                    case MARKDOWN -> new MarkdownStatsFormatter().format(context);
-                    case ADOC -> new AdocStatsFormatter().format(context);
-                };
+        StatsFormatter formatter = FormatterFactory.createStatsFormatter(outputFormat);
+        String stats = formatter.format(context);
 
-        Files.writeString(outpurPath, stats, StandardCharsets.UTF_8);
-        logger.info("Finish of writing stats in {}", outpurPath);
+        try {
+            Files.writeString(outputPath, stats, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+
+        logger.info("Finished writing stats to {}", outputPath);
     }
 }

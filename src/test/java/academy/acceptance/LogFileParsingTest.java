@@ -12,6 +12,7 @@ import academy.models.logs.NginxLog;
 import academy.nginx.parser.NginxLogsParser;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,7 +50,7 @@ public class LogFileParsingTest {
             192.168.0.1 - john [11/Oct/2000:14:00:00 +0300] "POST /login HTTP/1.1" 302 512 "-" "curl"
             """,
                 StandardCharsets.UTF_8);
-        List<LogSource> logSources = List.of(new LocalFileLogSource(path.toString()));
+        List<LogSource> logSources = List.of(new LocalFileLogSource(path));
 
         NginxLog log1 = new NginxLog(
                 "127.0.0.1",
@@ -88,7 +89,7 @@ public class LogFileParsingTest {
         String uri =
                 "https://raw.githubusercontent.com/elastic/examples/master/Common%20Data%20Formats/nginx_logs/nginx_logs";
         HttpCaller<InputStream> caller = HttpCallersFactory.getInputStream();
-        List<LogSource> logSources = List.of(new RemoteFileLogSource(uri, caller));
+        List<LogSource> logSources = List.of(new RemoteFileLogSource(URI.create(uri), caller));
 
         NginxLog log1 = new NginxLog(
                 "93.180.71.3",
@@ -139,7 +140,7 @@ public class LogFileParsingTest {
             209.216.233.52 - - [28/May/2015:15:05:41 +0000] "GET /downloads/product_2 HTTP/1.1" 304 0 "-" "Debian APT-HTTP/1.3 (1.0.1ubuntu2)"
             """,
                 StandardCharsets.UTF_8);
-        List<LogSource> logSources = List.of(new LocalFileLogSource(path.toString()));
+        List<LogSource> logSources = List.of(new LocalFileLogSource(path));
 
         NginxLog log1 = new NginxLog(
                 "192.168.0.1",
@@ -183,7 +184,7 @@ public class LogFileParsingTest {
             192.168.0.1 - john 11/Oct/2000:14:00:00 +0300 "POST /login HTTP/1.1" 302 512 "-" "curl"
             """,
                 StandardCharsets.UTF_8);
-        List<LogSource> logSources = List.of(new LocalFileLogSource(path.toString()));
+        List<LogSource> logSources = List.of(new LocalFileLogSource(path));
 
         NginxLog log1 = new NginxLog(
                 "192.168.0.1",

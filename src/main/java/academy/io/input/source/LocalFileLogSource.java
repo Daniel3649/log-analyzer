@@ -1,6 +1,6 @@
 package academy.io.input.source;
 
-import academy.io.input.path.FilePathValidator;
+import academy.io.input.path.LocalFilePathValidator;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -15,23 +15,20 @@ public final class LocalFileLogSource implements LogSource {
         this.path = Objects.requireNonNull(path, "path must not be null");
     }
 
-    public LocalFileLogSource(String path) {
-        this.path = Path.of(path);
+    @Override
+    public String getPath() {
+        return path.toString();
     }
 
     @Override
-    public String getPath() {
-        if (path == null) {
-            throw new IllegalStateException("path must not be null");
-        }
-
-        Path fileName = path.getFileName();
-        return fileName != null ? fileName.toString() : path.toString();
+    public String getDisplayName() {
+        Path filename = path.getFileName();
+        return Objects.requireNonNullElse(filename, path).toString();
     }
 
     @Override
     public Stream<String> lines() throws IOException {
-        FilePathValidator.validateFileForRead(path);
+        LocalFilePathValidator.validateFileForRead(path);
         return Files.lines(path, StandardCharsets.UTF_8);
     }
 

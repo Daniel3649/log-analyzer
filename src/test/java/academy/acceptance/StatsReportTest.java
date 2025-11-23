@@ -80,7 +80,7 @@ public class StatsReportTest {
         assertEquals(context.totalNginxStats().uniqueProtocols(), report.uniqueProtocols());
 
         List<String> expectedFiles =
-                context.files().stream().map(LogSource::getPath).toList();
+                context.files().stream().map(LogSource::getDisplayName).toList();
 
         assertEquals(expectedFiles, report.files());
     }
@@ -127,7 +127,7 @@ public class StatsReportTest {
 
         assertTrue(markdown.contains("## Files"));
 
-        context.files().stream().map(LogSource::getPath).forEach(p -> assertTrue(markdown.contains(p)));
+        context.files().stream().map(LogSource::getDisplayName).forEach(p -> assertTrue(markdown.contains(p)));
 
         long totalRequests = context.totalNginxStats().totalRequestsCount();
         assertTrue(markdown.contains(Long.toString(totalRequests)));
@@ -167,7 +167,7 @@ public class StatsReportTest {
         LocalDate to = LocalDate.parse("2015-05-18");
         OutputContext context = new OutputContext(files, totalStats, from, to);
 
-        Path outputFile = tempDir.resolve("stats.adoc");
+        Path outputFile = tempDir.resolve("stats.ad");
 
         WriterService writerService = new WriterService();
 
@@ -185,7 +185,7 @@ public class StatsReportTest {
 
         assertTrue(adoc.contains("Files"));
 
-        context.files().stream().map(LogSource::getPath).forEach(p -> assertTrue(adoc.contains(p)));
+        context.files().stream().map(LogSource::getDisplayName).forEach(p -> assertTrue(adoc.contains(p)));
 
         long totalRequests = context.totalNginxStats().totalRequestsCount();
         assertTrue(adoc.contains(Long.toString(totalRequests)));

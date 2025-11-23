@@ -15,77 +15,88 @@ import org.apache.logging.log4j.Logger;
 
 public final class NginxLogParser {
     private static final Pattern LOG_PATTERN =
-            Pattern.compile("^(?<remoteAddr>\\S+)\\s+-\\s+(?<remoteUser>\\S+)\\s+\\[(?<timeLocal>[^]]+)"
+            Pattern.compile("^(?<remoteAddr>\\S+)\\s+-\\s+(?<remoteUser>\\S+)\\s+\\[(?<dateTime>[^]]+)"
                     + "]\\s+\"(?<request>[^\"]*)\"\\s+(?<status>\\d{3})\\s+(?<bodyBytesSent>\\d+)\\s+\"("
                     + "?<httpReferer>[^\"]*)\"\\s+\"(?<userAgent>[^\"]*)\"$");
-    private static final Logger logger = LogManager.getLogger(NginxLogParser.class);
 
-    public Stream<NginxLog> parse(Stream<String> lines, Predicate<ZonedDateTime> filter) {
+    private static final Logger LOGGER = LogManager.getLogger(NginxLogParser.class);
+
+    public static Stream<NginxLog> parse(Stream<String> lines, Predicate<ZonedDateTime> filter) {
         return lines.map(line -> parseLine(line, filter)).flatMap(Optional::stream);
     }
 
     private static Optional<NginxLog> parseLine(String line, Predicate<ZonedDateTime> filter) {
-        Matcher matcher = matchLine(line).orElse(null);
-        if (matcher == null) {
+        Optional<Matcher> optionalMatcher = matchLine(line);
+        if (optionalMatcher.isEmpty()) {
             return Optional.empty();
         }
+        Matcher matcher = optionalMatcher.get();
 
-        ZonedDateTime timeLocal = parseAndFilterTime(matcher, filter, line).orElse(null);
-        if (timeLocal == null) {
+        Optional<ZonedDateTime> optionalDateTime = parseAndFilterTime(matcher, filter, line);
+        if (optionalDateTime.isEmpty()) {
             return Optional.empty();
         }
+        ZonedDateTime dateTime = optionalDateTime.get();
 
-        HttpRequest request = parseRequest(matcher, line).orElse(null);
-        if (request == null) {
+        Optional<HttpRequest> optionalRequest = parseRequest(matcher, line);
+        if (optionalRequest.isEmpty()) {
             return Optional.empty();
         }
+        HttpRequest request = optionalRequest.get();
 
-        Integer status = parseStatus(matcher, line).orElse(null);
-        if (status == null) {
+        Optional<Integer> optionalStatus = parseStatus(matcher, line);
+        if (optionalStatus.isEmpty()) {
             return Optional.empty();
         }
+        Integer status = optionalStatus.get();
 
-        Long bodyBytesSent = parseBodyBytesSent(matcher, line).orElse(null);
-        if (bodyBytesSent == null) {
+        Optional<Long> optionalBodyBytesSent = parseBodyBytesSent(matcher, line);
+        if (optionalBodyBytesSent.isEmpty()) {
             return Optional.empty();
         }
+        Long bodyBytesSent = optionalBodyBytesSent.get();
 
         String remoteAddr = matcher.group("remoteAddr");
         String remoteUser = matcher.group("remoteUser");
         String httpReferer = matcher.group("httpReferer");
         String userAgent = matcher.group("userAgent");
 
-        return Optional.of(new NginxLog(
-                remoteAddr, remoteUser, timeLocal, request, status, bodyBytesSent, httpReferer, userAgent));
+        return Optional.of(
+                new NginxLog(remoteAddr, remoteUser, dateTime, request, status, bodyBytesSent, httpReferer, userAgent));
     }
 
-    private static Optional<Matcher> matchLine(String line) {
-        Matcher matcher = LOG_PATTERN.matcher(line);
+    private static Optional<Matcher> matchLine(String log) {
+        Matcher matcher = LOG_PATTERN.matcher(log);
         if (!matcher.matches()) {
-            logger.warn("Failed to parse log line: {}. Incorrect line format", line);
+            LOGGER.warn("Failed to parse log line: {}. Incorrect line format", log);
             return Optional.empty();
         }
         return Optional.of(matcher);
     }
 
     private static Optional<ZonedDateTime> parseAndFilterTime(
-            Matcher matcher, Predicate<ZonedDateTime> filter, String line) {
-        String timeLocalRaw = matcher.group("timeLocal");
+            Matcher matcher, Predicate<ZonedDateTime> filter, String log) {
+        String dateTimeRaw = matcher.group("dateTime");
 
-        ZonedDateTime timeLocal;
+        return parseDateTime(matcher, log, dateTimeRaw).filter(dateTime -> inDateTimeRange(filter, log, dateTime));
+    }
+
+    private static Optional<ZonedDateTime> parseDateTime(Matcher matcher, String log, String dateTimeRaw) {
         try {
-            timeLocal = ZonedDateTime.parse(timeLocalRaw, DateTimeFormats.NGINX_LOG_DATETIME_FORMATTER);
+            ZonedDateTime dateTime = ZonedDateTime.parse(dateTimeRaw, DateTimeFormats.NGINX_LOG_DATETIME_FORMATTER);
+            return Optional.of(dateTime);
         } catch (DateTimeParseException e) {
-            logger.warn("Failed to parse log line: {}. Incorrect date format: {}", line, timeLocalRaw);
+            LOGGER.warn("Failed to parse log line: {}. Incorrect date format: {}", log, dateTimeRaw);
             return Optional.empty();
         }
+    }
 
-        if (!filter.test(timeLocal)) {
-            logger.warn("Failed to parse log line: {}. Date out of interval: {}", line, timeLocalRaw);
-            return Optional.empty();
+    private static boolean inDateTimeRange(Predicate<ZonedDateTime> filter, String log, ZonedDateTime dateTime) {
+        if (!filter.test(dateTime)) {
+            LOGGER.warn("Skipping log line: {}. Date out of interval: {}", log, dateTime);
+            return false;
         }
-
-        return Optional.of(timeLocal);
+        return true;
     }
 
     private static Optional<HttpRequest> parseRequest(Matcher matcher, String line) {
@@ -93,7 +104,7 @@ public final class NginxLogParser {
 
         Optional<HttpRequest> request = HttpRequest.parse(requestInString);
         if (request.isEmpty()) {
-            logger.warn("Failed to parse log line: {}. Incorrect request format: {}", line, requestInString);
+            LOGGER.warn("Failed to parse log line: {}. Incorrect request format: {}", line, requestInString);
             return Optional.empty();
         }
 
@@ -107,7 +118,7 @@ public final class NginxLogParser {
         try {
             status = Integer.parseInt(statusInString);
         } catch (NumberFormatException ex) {
-            logger.warn("Failed to parse log line: {}. Incorrect status format: {}", line, statusInString);
+            LOGGER.warn("Failed to parse log line: {}. Incorrect status format: {}", line, statusInString);
             return Optional.empty();
         }
 
@@ -117,14 +128,14 @@ public final class NginxLogParser {
     private static Optional<Long> parseBodyBytesSent(Matcher matcher, String line) {
         String bodyBytesSentInString = matcher.group("bodyBytesSent");
 
-        long status;
+        long bytesSent;
         try {
-            status = Integer.parseInt(bodyBytesSentInString);
+            bytesSent = Long.parseLong(bodyBytesSentInString);
         } catch (NumberFormatException ex) {
-            logger.warn("Failed to parse log line: {}. Incorrect body bytes format: {}", line, bodyBytesSentInString);
+            LOGGER.warn("Failed to parse log line: {}. Incorrect body bytes format: {}", line, bodyBytesSentInString);
             return Optional.empty();
         }
 
-        return Optional.of(status);
+        return Optional.of(bytesSent);
     }
 }

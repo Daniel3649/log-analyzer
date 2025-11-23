@@ -24,20 +24,18 @@ public final class RemoteFileLogSource implements LogSource {
         this.caller = Objects.requireNonNull(caller);
     }
 
-    public RemoteFileLogSource(String uri, HttpCaller<InputStream> caller) {
-        this(URI.create(uri), caller);
+    @Override
+    public String getPath() {
+        return uri.toString();
     }
 
     @Override
-    public String getPath() {
-        if (uri == null) {
-            throw new IllegalStateException("uri must not be null");
-        }
+    public String getDisplayName() {
         return uri.getPath();
     }
 
     @Override
-    public Stream<String> lines() throws IOException {
+    public Stream<String> lines() {
         HttpResponse<InputStream> response = caller.send(uri);
         checkResponseCode(response);
         return convertResponseBodyToStringStream(response);
@@ -45,7 +43,7 @@ public final class RemoteFileLogSource implements LogSource {
 
     private void checkResponseCode(HttpResponse<InputStream> response) {
         int code = response.statusCode();
-        if (RemoteFilePathValidator.isNotSuccessfulCode(code)) {
+        if (RemoteFilePathValidator.isNot2xxSuccess(code)) {
             InputStream responseBody = response.body();
             try {
                 responseBody.close();

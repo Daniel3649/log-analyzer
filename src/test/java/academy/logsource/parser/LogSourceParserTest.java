@@ -13,6 +13,7 @@ import academy.io.input.source.LogSourceParser;
 import academy.io.input.source.RemoteFileLogSource;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -56,7 +57,7 @@ public class LogSourceParserTest {
         List<String> paths = List.of(uri);
 
         HttpCaller<InputStream> caller = HttpCallersFactory.getInputStream();
-        LogSource logSource = new RemoteFileLogSource(uri, caller);
+        LogSource logSource = new RemoteFileLogSource(URI.create(uri), caller);
         List<LogSource> expectedLogSources = List.of(logSource);
 
         LogSourceParser logSourceParser = new LogSourceParser();

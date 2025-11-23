@@ -3,9 +3,9 @@ package academy.io.input.path;
 import academy.common.exceptions.RemoteFileException;
 import academy.http.HttpCaller;
 import academy.http.HttpCallersFactory;
-import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpResponse;
+import java.util.Objects;
 
 public final class RemoteFilePathValidator {
     private static final int SUCCESS_MAX_CODE = 299;
@@ -14,21 +14,27 @@ public final class RemoteFilePathValidator {
 
     private RemoteFilePathValidator() {}
 
-    public static boolean isNotSuccessfulCode(int code) {
+    public static boolean isNot2xxSuccess(int code) {
         return code < SUCCESS_MIN_CODE || code > SUCCESS_MAX_CODE;
     }
 
-    public static void validateResourceAsReadable(URI uri) throws IOException {
-        HttpResponse<Void> response = CALLER.send(uri);
+    public static void validateFileForRead(URI uri) {
+        validateFileForRead(uri, CALLER);
+    }
+
+    public static void validateFileForRead(URI uri, HttpCaller<Void> caller) {
+        HttpResponse<Void> response;
+        response = caller.send(uri);
 
         int code = response.statusCode();
-        if (isNotSuccessfulCode(code)) {
+        if (isNot2xxSuccess(code)) {
             throw new RemoteFileException("HTTP " + code + " for " + uri);
         }
     }
 
-    public static void validateResourceAsReadable(String stringUri) throws IOException {
-        URI uri = URI.create(stringUri);
-        validateResourceAsReadable(uri);
+    public static void validateFileForRead(String path) {
+        Objects.requireNonNull(path, "Path is null");
+        URI uri = URI.create(path);
+        validateFileForRead(uri);
     }
 }

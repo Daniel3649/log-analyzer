@@ -7,4 +7,6 @@ public interface LogSource {
     Stream<String> lines() throws IOException;
 
     String getPath();
+
+    String getDisplayName();
 }
