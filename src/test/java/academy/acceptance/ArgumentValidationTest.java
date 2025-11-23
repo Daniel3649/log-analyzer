@@ -29,7 +29,7 @@ public class ArgumentValidationTest {
 
     @Test
     @DisplayName("На вход передан несуществующий локальный файл")
-    void test1() throws IOException {
+    void test1() {
         String noExistingFileName = "noExisting.log";
         Path path = tempDir.resolve(noExistingFileName);
 
@@ -137,7 +137,7 @@ public class ArgumentValidationTest {
 
     @Test
     @DisplayName("Значение параметра --from больше, чем значение параметра --to")
-    void test10() throws IOException {
+    void test10() {
         LocalDate fromDate = LocalDate.parse("2025-01-01", DateTimeFormatter.ISO_LOCAL_DATE);
         LocalDate toDate = LocalDate.parse("2024-01-01", DateTimeFormatter.ISO_LOCAL_DATE);
 

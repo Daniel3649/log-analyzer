@@ -1,6 +1,5 @@
 package academy.cli.validators;
 
-import academy.common.exceptions.FileTypeException;
 import academy.io.input.path.FileClassifier;
 import academy.io.input.path.FilePathValidator;
 import academy.io.input.path.RemoteFilePathValidator;

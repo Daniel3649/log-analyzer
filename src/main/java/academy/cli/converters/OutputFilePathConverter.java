@@ -10,7 +10,7 @@ public final class OutputFilePathConverter implements CommandLine.ITypeConverter
     private static final Logger logger = LoggerFactory.getLogger(OutputFilePathConverter.class);
 
     @Override
-    public Path convert(String value) throws Exception {
+    public Path convert(String value) {
         logger.info("Trying to parse output file path: {}", value);
         Path file = Path.of(value);
         FilePathValidator.validateFileForWrite(file);

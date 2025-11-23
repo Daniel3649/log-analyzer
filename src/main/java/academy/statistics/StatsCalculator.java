@@ -123,7 +123,7 @@ public final class StatsCalculator {
                 .map(e -> {
                     String date = e.getKey().format(DateTimeFormatter.ISO_LOCAL_DATE);
                     String dayOfWeek = e.getKey().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-                    ;
+
                     double percentWithoutRound = PERCENTAGE_MULTIPLIER * e.getValue() / (double) stats.totalRequests;
                     double percent = roundTo2Decimals(percentWithoutRound);
                     return new DateStats(date, dayOfWeek, e.getValue(), percent);
