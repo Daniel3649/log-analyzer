@@ -6,35 +6,17 @@ import academy.models.statistics.DateStats;
 import academy.models.statistics.RemoteResourceStats;
 import academy.models.statistics.ResponseCodeStats;
 import academy.models.statistics.ResponseSizeStats;
-import java.io.IOException;
 
-public final class MarkdownStatsFormatter implements StatsFormatter {
-    private static final String NEW_PARAGRAPH = System.lineSeparator() + System.lineSeparator();
-    private static final String NEW_LINE = System.lineSeparator();
-
+public class MarkdownStatsFormatter extends AbstractStatsFormatter {
     @Override
-    public String format(OutputContext context) throws IOException {
-        StringBuilder sb = new StringBuilder();
-
-        appendHeader(sb, context);
-        appendFilesSection(sb, context);
-        appendSummarySection(sb, context);
-        appendResponseSizeSection(sb, context);
-        appendResourcesSection(sb, context);
-        appendResponseCodesSection(sb, context);
-        appendRequestsPerDateSection(sb, context);
-        appendUniqueProtocolsSection(sb, context);
-
-        return sb.toString();
-    }
-
-    private void appendHeader(StringBuilder sb, OutputContext context) {
+    protected void appendHeader(StringBuilder sb, OutputContext context) {
         sb.append("# Nginx log statistics").append(NEW_PARAGRAPH);
-        String fromAndToDate = FormatterUtils.buildPeriodLine(context.from(), context.to());
+        String fromAndToDate = buildPeriodLine(context.from(), context.to());
         sb.append(fromAndToDate).append(NEW_PARAGRAPH);
     }
 
-    private void appendFilesSection(StringBuilder sb, OutputContext context) {
+    @Override
+    protected void appendFilesSection(StringBuilder sb, OutputContext context) {
         sb.append("## Files").append(NEW_PARAGRAPH);
         for (LogSource source : context.files()) {
             String pathInString = source.getPath();
@@ -43,34 +25,31 @@ public final class MarkdownStatsFormatter implements StatsFormatter {
         sb.append(NEW_LINE);
     }
 
-    private void appendSummarySection(StringBuilder sb, OutputContext context) {
+    @Override
+    protected void appendSummarySection(StringBuilder sb, OutputContext context) {
         sb.append("## Summary").append(NEW_PARAGRAPH);
         sb.append("- Total requests: ")
                 .append(context.totalNginxStats().totalRequestsCount())
                 .append(NEW_PARAGRAPH);
     }
 
-    private void appendResponseSizeSection(StringBuilder sb, OutputContext context) {
+    @Override
+    protected void appendResponseSizeSection(StringBuilder sb, OutputContext context) {
         ResponseSizeStats size = context.totalNginxStats().responseSizeInBytes();
 
         sb.append("### Response size in bytes").append(NEW_PARAGRAPH);
         sb.append("| Metric | Value |").append(NEW_LINE);
         sb.append("|--------|-------|").append(NEW_LINE);
         sb.append("| Average | ")
-                .append(FormatterUtils.formatDouble(size.average()))
+                .append(formatDouble(size.average()))
                 .append(" |")
                 .append(NEW_LINE);
-        sb.append("| Max     | ")
-                .append(FormatterUtils.formatDouble(size.max()))
-                .append(" |")
-                .append(NEW_LINE);
-        sb.append("| P95     | ")
-                .append(FormatterUtils.formatDouble(size.p95()))
-                .append(" |")
-                .append(NEW_PARAGRAPH);
+        sb.append("| Max     | ").append(formatDouble(size.max())).append(" |").append(NEW_LINE);
+        sb.append("| P95     | ").append(formatDouble(size.p95())).append(" |").append(NEW_PARAGRAPH);
     }
 
-    private void appendResourcesSection(StringBuilder sb, OutputContext context) {
+    @Override
+    protected void appendResourcesSection(StringBuilder sb, OutputContext context) {
         var resources = context.totalNginxStats().resources();
         if (resources.isEmpty()) {
             return;
@@ -90,7 +69,8 @@ public final class MarkdownStatsFormatter implements StatsFormatter {
         sb.append(NEW_LINE);
     }
 
-    private void appendResponseCodesSection(StringBuilder sb, OutputContext context) {
+    @Override
+    protected void appendResponseCodesSection(StringBuilder sb, OutputContext context) {
         var codes = context.totalNginxStats().responseCodes();
         if (codes.isEmpty()) {
             return;
@@ -110,7 +90,8 @@ public final class MarkdownStatsFormatter implements StatsFormatter {
         sb.append(NEW_LINE);
     }
 
-    private void appendRequestsPerDateSection(StringBuilder sb, OutputContext context) {
+    @Override
+    protected void appendRequestsPerDateSection(StringBuilder sb, OutputContext context) {
         var perDate = context.totalNginxStats().requestsPerDate();
         if (perDate.isEmpty()) {
             return;
@@ -127,14 +108,15 @@ public final class MarkdownStatsFormatter implements StatsFormatter {
                     .append(" | ")
                     .append(d.totalRequestsCount())
                     .append(" | ")
-                    .append(FormatterUtils.formatDouble(d.totalRequestsPercentage()))
+                    .append(formatDouble(d.totalRequestsPercentage()))
                     .append(" |")
                     .append(NEW_LINE);
         }
         sb.append(NEW_LINE);
     }
 
-    private void appendUniqueProtocolsSection(StringBuilder sb, OutputContext context) {
+    @Override
+    protected void appendUniqueProtocolsSection(StringBuilder sb, OutputContext context) {
         var protocols = context.totalNginxStats().uniqueProtocols();
         if (protocols.isEmpty()) {
             return;

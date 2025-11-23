@@ -26,7 +26,7 @@ public final class FilePathValidator {
         }
         if (hasNoValidExtensionForRead(path)) {
             throw new LocalFileException("File extension is not valid: " + path + ". Should be one of "
-                    + InputLocalFileExtension.getValuesStringList());
+                    + InputLocalFileExtension.getExtensionsInString());
         }
     }
 
@@ -48,7 +48,7 @@ public final class FilePathValidator {
         }
         if (hasNoValidExtensionForWrite(path)) {
             throw new LocalFileException("File extension is not valid: " + path + ". Should be one of "
-                    + OutputLocalFileExtension.getValuesStringList());
+                    + OutputLocalFileExtension.getExtensionsInString());
         }
         if (Files.exists(path)) {
             throw new LocalFileException("File already exists: " + path);
