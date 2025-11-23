@@ -15,7 +15,7 @@ public enum InputLocalFileExtension {
         this.extension = extension;
     }
 
-    private static final InputLocalFileExtension[] VALUES = InputLocalFileExtension.values();
+    private static final InputLocalFileExtension[] VALUES = values();
     private static final Set<String> VALUES_STRING_SET;
     private static final List<String> VALUES_STRING_LIST;
 

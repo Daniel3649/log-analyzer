@@ -16,7 +16,7 @@ public enum OutputLocalFileExtension {
         this.extension = extension;
     }
 
-    private static final OutputLocalFileExtension[] VALUES = OutputLocalFileExtension.values();
+    private static final OutputLocalFileExtension[] VALUES = values();
     private static final Set<String> VALUES_STRING_SET;
     private static final List<String> VALUES_STRING_LIST;
 

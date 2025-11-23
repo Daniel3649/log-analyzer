@@ -49,7 +49,8 @@ public final class RemoteFileLogSource implements LogSource {
             InputStream responseBody = response.body();
             try {
                 responseBody.close();
-            } catch (IOException ignore) {
+            } catch (IOException e) {
+                throw new UncheckedIOException("I/O error while closing HTTP response body for " + uri, e);
             }
             throw new RemoteFileException("HTTP " + code + " for " + uri);
         }
