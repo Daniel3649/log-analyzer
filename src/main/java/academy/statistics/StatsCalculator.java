@@ -7,6 +7,8 @@ import academy.models.statistics.RemoteResourceStats;
 import academy.models.statistics.ResponseCodeStats;
 import academy.models.statistics.ResponseSizeStats;
 import academy.models.statistics.TotalStats;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
@@ -23,7 +25,6 @@ import org.apache.logging.log4j.Logger;
 
 public final class StatsCalculator {
     private static final double HUNDRED = 100.0;
-    private static final double TWO_DECIMAL_SCALE = 100.0;
     private static final int TOP_RESOURCES_LIMIT = 10;
     private static final long SINGLE_OCCURRENCE = 1L;
     private static final long NO_REQUESTS = 0L;
@@ -79,7 +80,7 @@ public final class StatsCalculator {
     }
 
     private double roundTo2Decimals(double value) {
-        return Math.round(value * HUNDRED) / TWO_DECIMAL_SCALE;
+        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 
     private double calculatePercentile95(IntermediateNginxStats stats) {

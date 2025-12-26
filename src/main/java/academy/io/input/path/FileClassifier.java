@@ -3,19 +3,20 @@ package academy.io.input.path;
 import academy.models.files.FileType;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 public final class FileClassifier {
     private static final Set<Character> GLOB_CHARS = Set.of('*', '?', '[', ']');
 
-    private static final String SCHEME_SEPARATOR = "://";
-    private static final String HTTP_SCHEME = "http";
-    private static final String HTTPS_SCHEME = "https";
-    private static final int FIRST_INDEX = 0;
+    private static final Pattern HTTP_URL = Pattern.compile("(?i)^https?://.+");
 
     private FileClassifier() {}
 
     public static FileType detectType(String path) {
         Objects.requireNonNull(path, "path must not be null");
+        if (path.isEmpty()) {
+            throw new IllegalArgumentException("path must not be empty");
+        }
 
         String trimmedPath = path.trim();
         if (isHttpUrl(trimmedPath)) {
@@ -29,20 +30,14 @@ public final class FileClassifier {
     }
 
     private static boolean isHttpUrl(String path) {
-        int schemeSeparatorInd = path.indexOf(SCHEME_SEPARATOR);
-        if (schemeSeparatorInd <= FIRST_INDEX) {
-            return false;
-        }
-
-        String scheme = path.substring(FIRST_INDEX, schemeSeparatorInd).toLowerCase();
-        return scheme.equals(HTTP_SCHEME) || scheme.equals(HTTPS_SCHEME);
+        return path != null && HTTP_URL.matcher(path).matches();
     }
 
     public static boolean containsGlobChars(String path) {
         Objects.requireNonNull(path, "path must not be null");
 
-        for (char c : path.toCharArray()) {
-            if (GLOB_CHARS.contains(c)) {
+        for (int i = 0; i <= path.length() - 1; i++) {
+            if (GLOB_CHARS.contains(path.charAt(i))) {
                 return true;
             }
         }

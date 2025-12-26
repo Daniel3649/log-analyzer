@@ -5,7 +5,6 @@ import academy.cli.converters.OutputFilePathConverter;
 import academy.common.exceptions.DateException;
 import academy.common.exceptions.FileTypeException;
 import academy.common.exceptions.LocalFileException;
-import academy.common.exceptions.RemoteFileException;
 import academy.io.input.date.DateValidator;
 import academy.io.input.path.InputFilePathsValidator;
 import academy.io.input.path.LocalFilePathValidator;
@@ -64,9 +63,6 @@ public class Application implements Runnable {
             converter = OutputFilePathConverter.class)
     private Path outputFile;
 
-    private static final int UNEXPECTED_ERROR_CODE = 1;
-    private static final int PROGRAM_USAGE_ERROR_CODE = 2;
-
     public static void main(String[] args) {
         CommandLine cmd = new CommandLine(new Application());
         cmd.setCaseInsensitiveEnumValuesAllowed(true);
@@ -92,13 +88,12 @@ public class Application implements Runnable {
 
             commandLine.getErr().println(cause.getMessage());
             if (cause instanceof LocalFileException
-                    || cause instanceof RemoteFileException
                     || cause instanceof FileTypeException
                     || cause instanceof DateException) {
-                return PROGRAM_USAGE_ERROR_CODE;
+                return CommandLine.ExitCode.USAGE;
             }
 
-            return UNEXPECTED_ERROR_CODE;
+            return CommandLine.ExitCode.SOFTWARE;
         });
     }
 

@@ -3,8 +3,8 @@ package academy.logsource.parser;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import academy.common.exceptions.HttpCallException;
 import academy.common.exceptions.LocalFileException;
-import academy.common.exceptions.RemoteFileException;
 import academy.http.HttpCaller;
 import academy.http.HttpCallersFactory;
 import academy.io.input.source.LocalFileLogSource;
@@ -124,7 +124,7 @@ public class LogSourceParserTest {
         List<String> paths = List.of(noExistingURI);
         LogSourceParser logSourceParser = new LogSourceParser();
 
-        assertThrows(RemoteFileException.class, () -> logSourceParser.parse(paths));
+        assertThrows(HttpCallException.class, () -> logSourceParser.parse(paths));
     }
 
     @Test

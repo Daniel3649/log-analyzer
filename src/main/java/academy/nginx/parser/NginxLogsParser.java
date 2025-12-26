@@ -23,13 +23,14 @@ public final class NginxLogsParser {
 
     private Stream<NginxLog> parseSource(
             LogSource logSource, Predicate<ZonedDateTime> filter, LocalDate from, LocalDate to) {
+        Stream<String> logRaws = Stream.empty();
         try {
             LOGGER.info(
                     "Trying to parse logs in {} {}",
                     logSource.getPath(),
                     MessageLogFormatter.getDateInterval(from, to));
 
-            Stream<String> logRaws = logSource.lines();
+            logRaws = logSource.lines();
             Stream<NginxLog> parsed = NginxLogParser.parse(logRaws, filter);
 
             LOGGER.info(
@@ -39,6 +40,8 @@ public final class NginxLogsParser {
 
             return parsed.onClose(logRaws::close);
         } catch (IOException e) {
+            LOGGER.error("Failed to read data from logs in {}", logSource.getPath());
+            logRaws.close();
             throw new UncheckedIOException(e);
         }
     }

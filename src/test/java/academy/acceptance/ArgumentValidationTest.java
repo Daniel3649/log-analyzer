@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import academy.Application;
 import academy.common.exceptions.DateException;
+import academy.common.exceptions.HttpCallException;
 import academy.common.exceptions.LocalFileException;
-import academy.common.exceptions.RemoteFileException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,7 +63,7 @@ public class ArgumentValidationTest {
         CommandLine cmd = new CommandLine(app);
         cmd.setCaseInsensitiveEnumValuesAllowed(true);
 
-        assertThrows(RemoteFileException.class, () -> {
+        assertThrows(HttpCallException.class, () -> {
             cmd.parseArgs(args);
             app.run();
         });

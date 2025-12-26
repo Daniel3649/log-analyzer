@@ -1,6 +1,6 @@
 package academy.io.input.path;
 
-import academy.common.exceptions.RemoteFileException;
+import academy.common.exceptions.HttpCallException;
 import academy.http.HttpCaller;
 import academy.http.HttpCallersFactory;
 import java.net.URI;
@@ -28,7 +28,7 @@ public final class RemoteFilePathValidator {
 
         int code = response.statusCode();
         if (isNot2xxSuccess(code)) {
-            throw new RemoteFileException("HTTP " + code + " for " + uri);
+            throw new HttpCallException("HTTP " + code + " for " + uri);
         }
     }
 

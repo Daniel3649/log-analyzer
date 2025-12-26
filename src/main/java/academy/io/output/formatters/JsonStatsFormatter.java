@@ -10,7 +10,7 @@ import java.io.UncheckedIOException;
 import java.util.List;
 
 public final class JsonStatsFormatter implements StatsFormatter {
-    private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+    private static final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
 
     @Override
     public String format(OutputContext context) {
