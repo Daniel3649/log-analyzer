@@ -1,80 +1,121 @@
 package academy;
 
-import java.nio.file.Files;
+import academy.cli.converters.Iso8601DateConverter;
+import academy.cli.converters.OutputFilePathConverter;
+import academy.common.exceptions.DateException;
+import academy.common.exceptions.FileTypeException;
+import academy.common.exceptions.LocalFileException;
+import academy.io.input.date.DateValidator;
+import academy.io.input.path.InputFilePathsValidator;
+import academy.io.input.path.LocalFilePathValidator;
+import academy.io.input.source.LogSource;
+import academy.io.input.source.LogSourceParser;
+import academy.io.output.service.WriterService;
+import academy.models.context.OutputContext;
+import academy.models.files.OutputLocalFileExtension;
+import academy.models.logs.NginxLog;
+import academy.models.statistics.TotalStats;
+import academy.nginx.parser.NginxLogsParser;
+import academy.statistics.StatsCalculator;
 import java.nio.file.Path;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
+import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
 
-@Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
+@Command(
+        name = "nginx-log-analyzer",
+        version = "nginx-log-analyzer 1.0",
+        mixinStandardHelpOptions = true,
+        description = "Analyze NGINX access logs and output aggregated statistics")
 public class Application implements Runnable {
+    @Option(
+            names = {"--path", "-p"},
+            description = "File paths for read logs",
+            arity = "1..*",
+            required = true)
+    private List<String> paths;
 
-    private static final String UNDEFINED_PARAMETER = "undefined";
+    @Option(
+            names = "--from",
+            description = "Start date (inclusive) in ISO-8601 format, for example: 2025-11-19",
+            converter = Iso8601DateConverter.class)
+    private LocalDate from;
+
+    @Option(
+            names = "--to",
+            description = "Ending date (inclusive) in ISO-8601 format, for example: 2025-11-20",
+            converter = Iso8601DateConverter.class)
+    private LocalDate to;
+
+    @Option(
+            names = {"--format", "-f"},
+            required = true,
+            description = "Output file format (JSON/MARKDOWN/ADOC)")
+    private OutputLocalFileExtension outputFormat;
+
+    @Option(
+            names = {"--output", "-o"},
+            required = true,
+            description = "Output file for statistics",
+            converter = OutputFilePathConverter.class)
+    private Path outputFile;
 
     public static void main(String[] args) {
-        // Логирование входных параметров для проверки работоспособности black-box тестов
-        debugArgs(Arrays.asList(args));
-
-        // Запуск программы
-        int exitCode = new CommandLine(new Application()).execute(args);
+        CommandLine cmd = new CommandLine(new Application());
+        cmd.setCaseInsensitiveEnumValuesAllowed(true);
+        setParameterExceptionHandler(cmd);
+        setExecutionExceptionHandler(cmd);
+        int exitCode = cmd.execute(args);
         System.exit(exitCode);
+    }
+
+    private static void setParameterExceptionHandler(CommandLine cmd) {
+        cmd.setParameterExceptionHandler((ex, argv) -> {
+            ex.getCommandLine().getErr().println(ex.getMessage());
+            return ex.getCommandLine().getCommandSpec().exitCodeOnInvalidInput();
+        });
+    }
+
+    private static void setExecutionExceptionHandler(CommandLine cmd) {
+        cmd.setExecutionExceptionHandler((ex, commandLine, parseResult) -> {
+            Throwable cause = ex.getCause();
+            if (cause == null) {
+                cause = ex;
+            }
+
+            commandLine.getErr().println(cause.getMessage());
+            if (cause instanceof LocalFileException
+                    || cause instanceof FileTypeException
+                    || cause instanceof DateException) {
+                return CommandLine.ExitCode.USAGE;
+            }
+
+            return CommandLine.ExitCode.SOFTWARE;
+        });
     }
 
     @Override
     public void run() {
-        // реализуйте логику по парсингу лог-файлов :)
-    }
+        InputFilePathsValidator.validatePaths(paths);
+        DateValidator.validateDateRange(from, to);
+        LocalFilePathValidator.validateOutputFileExtension(outputFile, outputFormat);
 
-    // Note: нужно только для отладки, удалить в случае ненадобности
-    @Deprecated(forRemoval = true)
-    private static void debugArgs(List<String> args) {
-        var argsPerParam = getArgumentsPerParameter(args);
-        System.out.printf("Входные параметры программы: %s%n", argsPerParam);
+        LogSourceParser logSourceParser = new LogSourceParser();
+        List<LogSource> logSources = logSourceParser.parse(paths);
 
-        logPaths("Пути к лог-файлам", argsPerParam, "p", "path");
-        logPaths("Пути к отчетам", argsPerParam, "o", "output");
-    }
+        NginxLogsParser nginxLogsParser = new NginxLogsParser();
+        StatsCalculator nginxStatsCalculator = new StatsCalculator();
+        TotalStats totalNginxStats;
 
-    private static Map<String, List<String>> getArgumentsPerParameter(List<String> args) {
-        var argsPerParameter = new HashMap<String, List<String>>();
-        argsPerParameter.put(UNDEFINED_PARAMETER, new ArrayList<>());
-
-        var queue = new ArrayDeque<>(args);
-        String currentParameter = null;
-        while (!queue.isEmpty()) {
-            var element = queue.removeFirst();
-            if (element.startsWith("-")) {
-                currentParameter = element.startsWith("--") ? element.substring(2) : element.substring(1);
-                argsPerParameter.putIfAbsent(currentParameter, new ArrayList<>());
-            } else {
-                argsPerParameter
-                        .get(Optional.ofNullable(currentParameter).orElse(UNDEFINED_PARAMETER))
-                        .add(element);
-            }
+        try (Stream<NginxLog> logs = nginxLogsParser.parse(logSources, from, to)) {
+            totalNginxStats = nginxStatsCalculator.calculate(logs);
         }
 
-        return argsPerParameter;
-    }
-
-    private static void logPaths(String description, Map<String, List<String>> argsPerParam, String... params) {
-        var paths = new ArrayList<String>();
-        for (var param : params) {
-            paths.addAll(argsPerParam.getOrDefault(param, List.of()));
-        }
-        System.out.printf(
-                "%s: %s%n",
-                description,
-                paths.stream()
-                        .map(it -> it.contains("*")
-                                ? "glob: " + it
-                                : "path: %s, exists: %s".formatted(it, Files.exists(Path.of(it))))
-                        .collect(Collectors.joining(";")));
+        WriterService writerService = new WriterService();
+        OutputContext outputContext = new OutputContext(logSources, totalNginxStats, from, to);
+        writerService.write(outputFormat, outputContext, outputFile);
     }
 }
